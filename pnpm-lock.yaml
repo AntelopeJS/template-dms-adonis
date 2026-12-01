@@ -21,40 +21,40 @@ importers:
         specifier: ~1.25.0
         version: 1.25.0(mocha@12.0.3)
       '@antelopejs/dms':
-        specifier: '>=0.25.7 <0.26.0'
+        specifier: ~0.25.7
         version: 0.25.7(@antelopejs/core@1.25.0(mocha@12.0.3))(typescript@6.0.3)
       '@antelopejs/dms-api':
-        specifier: '>=0.8.0 <0.9.0'
+        specifier: ~0.8.0
         version: 0.8.0(@antelopejs/interface-data-api@0.8.3(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
       '@antelopejs/dms-automation':
-        specifier: '>=0.12.0 <0.13.0'
+        specifier: ~0.12.0
         version: 0.12.0(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
       '@antelopejs/dms-database':
-        specifier: '>=0.7.0 <0.8.0'
+        specifier: ~0.7.0
         version: 0.7.0(@antelopejs/interface-data-api@0.8.3(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
       '@antelopejs/dms-lang':
-        specifier: '>=0.9.1 <0.10.0'
+        specifier: ~0.9.1
         version: 0.9.1(c8678992bd51b49c6f1eee11af3e0333)
       '@antelopejs/dms-mailing':
-        specifier: '>=0.11.0 <0.12.0'
+        specifier: ~0.11.0
         version: 0.11.0(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
       '@antelopejs/dms-marketing':
-        specifier: '>=0.12.2 <0.13.0'
+        specifier: ~0.12.2
         version: 0.12.2(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
       '@antelopejs/dms-media':
-        specifier: '>=0.9.3 <0.10.0'
+        specifier: ~0.9.3
         version: 0.9.3(@antelopejs/interface-data-api@0.8.3(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@types/node@24.19.2)
       '@antelopejs/dms-saas':
-        specifier: '>=0.16.1 <0.17.0'
+        specifier: ~0.16.1
         version: 0.16.1(@types/node@24.19.2)
       '@antelopejs/file-storage-local':
-        specifier: ^0.2.3
+        specifier: ~0.2.3
         version: 0.2.3
       '@antelopejs/mongodb':
         specifier: ~1.8.15
         version: 1.8.15
       '@antelopejs/nodemailer':
-        specifier: '>=0.0.15 <0.1.0'
+        specifier: ~0.0.15
         version: 0.0.15
       reflect-metadata:
         specifier: ^0.2.2
@@ -70,10 +70,10 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       '@antelopejs/dms-frontend':
-        specifier: '>=0.11.16 <0.12.0'
+        specifier: ~0.11.16
         version: 0.11.16(@antelopejs/core@1.25.0(mocha@12.0.3))
       '@antelopejs/tooling-configs':
-        specifier: ^0.10.18
+        specifier: ~0.10.18
         version: 0.10.19(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.1)(sharp@0.35.6(@types/node@24.19.2))
       '@japa/assert':
         specifier: ^4.2.0
@@ -118,41 +118,41 @@ importers:
   demo:
     dependencies:
       '@antelopejs/interface-api':
-        specifier: ^0.3.5
+        specifier: ~0.3.5
         version: 0.3.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
-        specifier: ^0.5.4
+        specifier: ~0.5.4
         version: 0.5.4
       '@antelopejs/interface-data-api':
-        specifier: ^0.8.3
+        specifier: ~0.8.3
         version: 0.8.3(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-database':
-        specifier: ^0.4.5
+        specifier: ~0.4.5
         version: 0.4.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-database-decorators':
-        specifier: ^0.5.4
+        specifier: ~0.5.4
         version: 0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-dms':
-        specifier: '>=0.17.4 <0.18.0'
+        specifier: ~0.17.4
         version: 0.17.4(0677a9a47f92af3fb35a88b56ea9ec23)
       '@antelopejs/interface-dms-automation':
-        specifier: ^0.7.3
+        specifier: ~0.7.3
         version: 0.7.3(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-dms-mailing':
-        specifier: ^0.11.5
+        specifier: ~0.11.5
         version: 0.11.5
       '@antelopejs/interface-dms-marketing':
-        specifier: '>=0.9.1 <0.10.0'
+        specifier: ~0.9.1
         version: 0.9.1(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-dms-media':
-        specifier: '>=0.5.1 <0.6.0'
+        specifier: ~0.5.1
         version: 0.5.1(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-dms@0.17.4(0677a9a47f92af3fb35a88b56ea9ec23))
       '@antelopejs/interface-dms-saas':
-        specifier: '>=0.12.4 <0.13.0'
+        specifier: ~0.12.4
         version: 0.12.4(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-file-storage@0.1.10(@antelopejs/interface-core@0.5.4))
     devDependencies:
       '@antelopejs/tooling-configs':
-        specifier: ^0.10.18
+        specifier: ~0.10.18
         version: 0.10.19(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.1)(sharp@0.35.6(@types/node@26.6.11))
       '@types/node':
         specifier: ^26.6.7
@@ -189,7 +189,7 @@ importers:
         version: 3.5.45(typescript@6.0.3)
     devDependencies:
       '@antelopejs/tooling-configs':
-        specifier: ^0.10.18
+        specifier: ~0.10.18
         version: 0.10.19(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.1)(sharp@0.35.6(@types/node@26.6.11))
       '@nuxt/eslint-config':
         specifier: ^1.17.0
@@ -10442,7 +10442,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.3
+      lru-cache: 11.5.4
       parse5: 8.1.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
@@ -10655,8 +10655,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.5.4:
-    optional: true
+  lru-cache@11.5.4: {}
 
   magic-regexp@0.11.2(esbuild@0.27.7)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
