@@ -179,8 +179,8 @@ importers:
   demo/frontend-vue:
     dependencies:
       entities:
-        specifier: ^8.0.0
-        version: 8.1.0
+        specifier: ^9.0.0
+        version: 9.0.0
       marked:
         specifier: ^17.0.6
         version: 17.0.6
