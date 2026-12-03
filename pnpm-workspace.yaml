@@ -4,5 +4,3 @@ packages:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@antelopejs/*'
-overrides:
-  '@antelopejs/interface-dms': 0.17.6

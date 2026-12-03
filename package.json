@@ -84,6 +84,9 @@
   },
   "packageManager": "pnpm@10.34.9",
   "pnpm": {
+    "overrides": {
+      "@antelopejs/interface-dms": "0.17.6"
+    },
     "onlyBuiltDependencies": [
       "@swc/core",
       "sharp"
