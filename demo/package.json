@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@antelopejs/tooling-configs": "~0.10.21",
-    "@types/node": "^26.6.7",
+    "@types/node": "^26.6.11",
     "knip": "^6.46.1",
     "oxfmt": "^0.81.0",
     "oxlint": "1.96.0",
