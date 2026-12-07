@@ -72,6 +72,9 @@ importers:
       '@adonisjs/tsconfig':
         specifier: ^2.0.0
         version: 2.0.0
+      '@antelopejs/agent-skills':
+        specifier: 0.11.3-next.142.gc98089b
+        version: 0.11.3-next.142.gc98089b
       '@antelopejs/dms-frontend':
         specifier: ~0.11.16
         version: 0.11.18(@antelopejs/core@1.25.3(mocha@12.0.3))
@@ -358,6 +361,11 @@ packages:
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
+
+  '@antelopejs/agent-skills@0.11.3-next.142.gc98089b':
+    resolution: {integrity: sha512-cz7FzL4VQlN65e6Bmqpmw/xU9K/8Wt63kEZBOMC22Cmje69xZOW7HoWCZUDRpUcQ8krviI6Q+EUX2SvrIXLD2A==}
+    engines: {node: '>=20.19'}
+    hasBin: true
 
   '@antelopejs/api@1.7.12':
     resolution: {integrity: sha512-Y57ZVWjfcsAJJk2HGg2/CJUnp4drDYGEaE+tvh2jc7sOSkdFcIfdf0YI/Ufn7olJEkbZWjM+3y1Qc8/sX8VDhA==}
@@ -6533,6 +6541,8 @@ snapshots:
   '@adonisjs/tsconfig@2.0.0': {}
 
   '@alloc/quick-lru@5.3.0': {}
+
+  '@antelopejs/agent-skills@0.11.3-next.142.gc98089b': {}
 
   '@antelopejs/api@1.7.12(@antelopejs/core@1.25.3(mocha@12.0.3))':
     dependencies:
