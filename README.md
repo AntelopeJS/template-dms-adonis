@@ -156,9 +156,11 @@ The DMS MCP server is separate from the assistant and works in embedded mode: `@
 
 ## Coding agents
 
-The [AntelopeJS agent skills plugin](https://github.com/AntelopeJS/agent-skills) syncs the
-DMS agent skills into the project after `pnpm install`. This repository's
-`.claude/settings.json` enables it in Claude Code. In Codex, run
+`pnpm install` runs `agent-skills sync`, which links the DMS agent skills of the
+installed packages into `.claude/skills` and `.agents/skills`, for Claude Code and
+Codex. This repository's `.claude/settings.json` also enables the
+[AntelopeJS agent skills plugin](https://github.com/AntelopeJS/agent-skills) in
+Claude Code. In Codex, run
 `codex plugin marketplace add AntelopeJS/agent-skills` then
 `codex plugin add antelopejs@antelopejs`. `AGENTS.md` holds the agent guidance
 for this project. In embedded mode, add a module to the provider's `modules`

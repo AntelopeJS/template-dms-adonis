@@ -23,6 +23,7 @@
     "#config/*": "./config/*.js"
   },
   "scripts": {
+    "postinstall": "agent-skills sync",
     "start": "node bin/server.js",
     "build": "pnpm --dir demo build && node ace build",
     "dev": "pnpm --dir demo build && node ace serve --hmr",
