@@ -23,6 +23,7 @@
     "#config/*": "./config/*.js"
   },
   "scripts": {
+    "postinstall": "agent-skills sync",
     "start": "node bin/server.js",
     "build": "pnpm --dir demo build && node ace build",
     "dev": "pnpm --dir demo build && node ace serve --hmr",
@@ -66,6 +67,7 @@
     "@adonisjs/assembler": "^8.6.0",
     "@adonisjs/eslint-plugin": "^2.2.2",
     "@adonisjs/tsconfig": "^2.0.0",
+    "@antelopejs/agent-skills": "0.11.3-next.142.gc98089b",
     "@antelopejs/dms-frontend": "~0.11.16",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@japa/assert": "^4.2.0",

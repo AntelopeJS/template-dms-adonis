@@ -24,7 +24,9 @@ await test('production-server', async (t) => {
     const ports = await writeEnv(project.dir, mongo)
     await mustRun('pnpm', ['build'], { cwd: project.dir })
     const build = join(project.dir, 'build')
-    await mustRun('pnpm', ['install', '--prod', '--ignore-workspace'], { cwd: build })
+    await mustRun('pnpm', ['install', '--prod', '--ignore-workspace', '--ignore-scripts'], {
+      cwd: build,
+    })
     await mustRun('cp', ['../.env', '.env'], { cwd: build })
     await withServer(
       build,
