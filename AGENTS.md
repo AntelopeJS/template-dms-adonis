@@ -27,9 +27,6 @@ synced. Restart Codex if a skill does not appear.
 
 - Start with the `dms` skill for the mental model and its routing, and follow
   `dms-best-practices` when building pages and blocks.
-- Run the doctor (the `dms-doctor` skill or the doctor CLI) and fix what it
-  reports until it is clean before you call a change done.
-- Use `dms-testing` when the project adds roles and before its first release.
 
 The DMS skills assume an
 `ajs`-driven project when they talk about `antelope.config.ts` and dev servers:
