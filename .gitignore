@@ -26,6 +26,7 @@ yarn-error.log
 
 # AntelopeJS runtime artifacts
 .antelope
+antelope-lock
 
 # AntelopeJS DMS dashboard workspace (pnpm frontend:build)
 .dms-frontend
