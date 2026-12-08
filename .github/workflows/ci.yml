@@ -93,14 +93,7 @@ jobs:
           ref: main
           path: .template-dms-demo
           persist-credentials: false
-      - run: scripts/sync-demo.sh .template-dms-demo
-      - run: |
-          drift=$(git status --porcelain -- demo)
-          if [ -n "$drift" ]; then
-            echo "$drift"
-            echo "::error::demo/ differs from template-dms-demo main: run pnpm demo:sync <template-dms-demo checkout> and commit the result"
-            exit 1
-          fi
+      - run: scripts/check-demo.sh .template-dms-demo
   renovate-sync:
     if: >-
       github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
