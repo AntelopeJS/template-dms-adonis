@@ -69,7 +69,7 @@
     "@adonisjs/tsconfig": "^2.0.0",
     "@antelopejs/agent-skills": "~0.11.3",
     "@antelopejs/dms-frontend": "~0.11.19",
-    "@antelopejs/tooling-configs": "~0.10.21",
+    "@antelopejs/tooling-configs": "~0.10.23",
     "@japa/assert": "^4.2.0",
     "@japa/plugin-adonisjs": "^5.2.0",
     "@japa/runner": "^5.4.0",
