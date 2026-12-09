@@ -79,8 +79,8 @@ importers:
         specifier: ~0.11.19
         version: 0.11.19(@antelopejs/core@1.25.4(mocha@12.0.3))
       '@antelopejs/tooling-configs':
-        specifier: 0.10.24-next.570.g6599fb4
-        version: 0.10.24-next.570.g6599fb4(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.51.0(@clack/prompts@1.9.0))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.2)(sharp@0.35.6(@types/node@24.19.4))
+        specifier: ~0.11.1
+        version: 0.11.1(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.51.0(@clack/prompts@1.9.0))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.2)(sharp@0.35.6(@types/node@24.19.4))
       '@japa/assert':
         specifier: ^4.2.0
         version: 4.2.0(@japa/runner@5.4.0)
@@ -597,8 +597,8 @@ packages:
       sharp:
         optional: true
 
-  '@antelopejs/tooling-configs@0.10.24-next.570.g6599fb4':
-    resolution: {integrity: sha512-Bs5ZVH6WgRq+MCd+Ixi5GomrOayByarTl2OphJ7aVqdAEoe9osv5y7v990XS8TPa0BimvDUqTxab+65ZkjTvjw==}
+  '@antelopejs/tooling-configs@0.11.1':
+    resolution: {integrity: sha512-pzq7+qKyVcS0O4lCwhYXVZ85nnun9nS7+ETn9AsdmX1qVmf7qzOpmCG9VY+EWZRfG1ZW2tb5pXSz9LE17Zcpwg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -7077,7 +7077,7 @@ snapshots:
       playwright-core: 1.65.2
       sharp: 0.35.6(@types/node@26.6.11)
 
-  '@antelopejs/tooling-configs@0.10.24-next.570.g6599fb4(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.51.0(@clack/prompts@1.9.0))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.2)(sharp@0.35.6(@types/node@24.19.4))':
+  '@antelopejs/tooling-configs@0.11.1(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.51.0(@clack/prompts@1.9.0))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(playwright-core@1.65.2)(sharp@0.35.6(@types/node@24.19.4))':
     dependencies:
       '@oxlint/plugins': 1.96.0
       dts-bundle-generator: 9.5.1
