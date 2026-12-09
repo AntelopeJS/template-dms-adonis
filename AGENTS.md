@@ -45,10 +45,10 @@ suppressions and sync, and prints only what failed.
   falls back to `.env` for keys `.env.test` lacks. CI has no `.env` while it
   runs the tests, so add every new key of `start/env.ts` to `.env.example` and
   `.env.test`.
-- `checks` does not build or start the app. CI runs `pnpm build`, then boots
-  `node ace serve` and queries `/dms/info` and the DMS API: see
-  `.github/workflows/ci.yml`. Neither checks the dashboard
-  (`pnpm frontend:build`).
+- `checks` does not build or start the app. CI runs `pnpm build`, and the
+  template's journeys in `.github/scripts/template` scaffold a project, start
+  `node ace serve` and query `/dms/info` and the DMS API: see
+  `.github/workflows/ci.yml`.
 - `guardrails.suppressions.json` caps the lint directives, `@ts-expect-error`,
   `@ts-ignore` and `SAFETY:` comments; its numbers only go down. After you
   remove suppressions, run `pnpm run suppressions:update` and commit the

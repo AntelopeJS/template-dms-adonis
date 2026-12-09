@@ -43,7 +43,8 @@
     "demo:sync": "scripts/sync-demo.sh",
     "sync": "antelopejs-sync --profile template",
     "sync:check": "antelopejs-sync --profile template --check && pnpm demo:check",
-    "demo:check": "scripts/check-demo.sh"
+    "demo:check": "scripts/check-demo.sh",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
     "@adonisjs/core": "^7.6.0",
@@ -70,7 +71,7 @@
     "@adonisjs/tsconfig": "^2.0.0",
     "@antelopejs/agent-skills": "~0.11.3",
     "@antelopejs/dms-frontend": "~0.11.19",
-    "@antelopejs/tooling-configs": "~0.10.23",
+    "@antelopejs/tooling-configs": "0.10.24-next.570.g6599fb4",
     "@japa/assert": "^4.2.0",
     "@japa/plugin-adonisjs": "^5.2.0",
     "@japa/runner": "^5.4.0",
