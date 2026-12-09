@@ -42,7 +42,7 @@
     "suppressions:update": "antelopejs-suppressions --update",
     "demo:sync": "scripts/sync-demo.sh",
     "sync": "antelopejs-sync --profile template",
-    "sync:check": "antelopejs-sync --profile template --check && pnpm demo:check",
+    "sync:check": "antelopejs-sync --check --profile template",
     "demo:check": "scripts/check-demo.sh",
     "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },

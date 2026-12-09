@@ -25,7 +25,7 @@ On a host where `~/.cache` is writable by its group, SWC refuses to load and `no
 | Demo module behaviour | `pnpm --dir demo run build`, then `node --test --test-concurrency=4 demo/dist/<path>.test.js`. |
 | Demo frontend behaviour | From `demo/frontend-vue/`: `pnpm exec vitest run tests/<file>.test.ts --maxWorkers=4`. |
 | A template journey (`.github/scripts/template/`) | `pnpm exec tsc -p .github/scripts/template`, then the one journey file: `node --test --test-concurrency=1 --test-timeout=1200000 --test-global-setup=.github/scripts/template/setup.ts .github/scripts/template/<file>.test.ts`. Each journey scaffolds a project and starts its own `mongo:7` container on a free port, so it takes about a minute. |
-| `demo/src`, `demo/content` or `demo/frontend-vue` copied from template-dms-demo | Nothing here. Change template-dms-demo, then run `pnpm demo:sync <template-dms-demo checkout>`. The `demo-drift` job and `pnpm run checks` fail on a hand edit. |
+| `demo/src`, `demo/content` or `demo/frontend-vue` copied from template-dms-demo | Nothing here. Change template-dms-demo, then run `pnpm demo:sync <template-dms-demo checkout>`. `pnpm demo:check` and the last `ci / Extra` shard fail on a hand edit. |
 | A lint directive, `@ts-expect-error` or `SAFETY:` comment | `pnpm run suppressions`. After you remove one, run `pnpm run suppressions:update` and commit `guardrails.suppressions.json`. |
 | `.github/workflows/ci.yml`, the AGENTS.md Guardrails block | Nothing by hand. `antelopejs-sync` writes them: bump `@antelopejs/tooling-configs`, run `pnpm run sync`, then `pnpm run sync:check`. |
 | A new key of `start/env.ts` | Add it to `.env.example` and `.env.test`: CI has no `.env` while it tests. |
@@ -49,10 +49,9 @@ The workflow `ci.yml` runs these. Read their results on your pull request, and r
 
 - `ci / Node .nvmrc`: `pnpm run checks` (typecheck, lint, format, knip, size, suppressions, sync) and the README check, on Linux.
 - `ci / Test .nvmrc`: `pnpm test`, every app, demo and frontend test, beside the MongoDB of `.github/compose.yml`. The queue retries a failed test once.
-- `ci / Extra .nvmrc 1/3` to `3/3`: every template journey on Linux, outside the fast tier of a pull request. The journeys start `node ace serve` in a scaffolded project and query `/dms/info`, `/` and the DMS API. The last shard typechecks them and runs `pnpm build`.
-- `demo-drift`: `demo/` against template-dms-demo `main`.
+- `ci / Extra .nvmrc 1/3` to `3/3`: every template journey on Linux, outside the fast tier of a pull request. The journeys start `node ace serve` in a scaffolded project and query `/dms/info`, `/` and the DMS API. The last shard typechecks them, runs `pnpm demo:check` (`demo/` against template-dms-demo `main`) and `pnpm build`.
 - The nightly tier: the Windows jobs and `ci / Stress`.
-- `ci / checks` fails when a job of `ci` failed, and `verdict` when `ci` or `demo-drift` failed.
+- `ci / checks` fails when a job of `ci` failed.
 
 Only the `dashboard` journey builds the dashboard (`pnpm frontend:build`), outside the fast tier. A change to the dashboard modules of `antelope.config.ts` is checked by running `pnpm frontend:build` once.
 
