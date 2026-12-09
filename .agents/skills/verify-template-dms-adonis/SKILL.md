@@ -49,12 +49,12 @@ The workflow `ci.yml` runs these. Read their results on your pull request, and r
 
 - `ci / Node .nvmrc`: `pnpm run checks` (typecheck, lint, format, knip, size, suppressions, sync) and the README check, on Linux.
 - `ci / Test .nvmrc`: `pnpm test`, every app, demo and frontend test, beside the MongoDB of `.github/compose.yml`. The queue retries a failed test once.
-- `ci / Extra .nvmrc 1/3` to `3/3`: every template journey on Linux, outside the fast tier of a pull request. The last shard runs `pnpm build`, starts `node ace serve` and queries `/dms/info`, `/` and the DMS API on `:5010`.
+- `ci / Extra .nvmrc 1/3` to `3/3`: every template journey on Linux, outside the fast tier of a pull request. The journeys start `node ace serve` in a scaffolded project and query `/dms/info`, `/` and the DMS API. The last shard typechecks them and runs `pnpm build`.
 - `demo-drift`: `demo/` against template-dms-demo `main`.
 - The nightly tier: the Windows jobs and `ci / Stress`.
 - `ci / checks` fails when a job of `ci` failed, and `verdict` when `ci` or `demo-drift` failed.
 
-No CI job builds the dashboard (`pnpm frontend:build`). A change to the dashboard modules of `antelope.config.ts` is checked by running `pnpm frontend:build` once.
+Only the `dashboard` journey builds the dashboard (`pnpm frontend:build`), outside the fast tier. A change to the dashboard modules of `antelope.config.ts` is checked by running `pnpm frontend:build` once.
 
 ## Done
 

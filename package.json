@@ -43,7 +43,8 @@
     "demo:sync": "scripts/sync-demo.sh",
     "sync": "antelopejs-sync --profile template",
     "sync:check": "antelopejs-sync --profile template --check && pnpm demo:check",
-    "demo:check": "scripts/check-demo.sh"
+    "demo:check": "scripts/check-demo.sh",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
     "@adonisjs/core": "^7.6.0",

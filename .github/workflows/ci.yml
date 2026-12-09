@@ -42,34 +42,21 @@ jobs:
       # outside the fast tier of a pull request. `.github/scripts` stays out of
       # every scaffolded project, whose copy of this workflow skips that block.
       # They run in a job of their own, split here into 3 shards by `node
-      # --test-shard`; a scaffolded project keeps 1 shard. The last shard also
-      # typechecks the journeys and runs the build, then the server a user
-      # starts: AdonisJS on :3333 with the DMS API on :5010. `/dms/info` answers
-      # only once the runtime has started every module. `node ace serve`
-      # validates its environment from `.env`.
+      # --test-shard`; a scaffolded project keeps 1 shard. The journeys start
+      # the server a user runs. The last shard also typechecks them, then runs
+      # the build, the only extra command a scaffolded project runs.
       extra-commands-job: true
       extra-commands-shards: ${{ github.repository == 'AntelopeJS/template-dms-adonis' && 3 || 1 }}
       extra-commands: |
         shard="${ANTELOPEJS_CI_SHARD:-1/1}"
         if [ -d .github/scripts/template ]; then
-          if [ "$ANTELOPEJS_CI_TIER" != fast ] && [ "$RUNNER_OS" = Linux ]; then
+          if [ "${ANTELOPEJS_CI_TIER:-}" != fast ] && [ "${RUNNER_OS:-}" = Linux ]; then
             node --test --test-shard="$shard" --test-concurrency=3 --test-timeout=1200000 --test-global-setup=.github/scripts/template/setup.ts '.github/scripts/template/*.test.ts'
           fi
           [ "${shard%/*}" = "${shard#*/}" ] || exit 0
           pnpm exec tsc -p .github/scripts/template
         fi
         pnpm build
-        cp .env.example .env
-        node ace generate:key
-        node ace serve > server.log 2>&1 &
-        for _ in $(seq 1 60); do
-          curl -sf -o info.json http://localhost:3333/dms/info && break
-          sleep 2
-        done
-        cat info.json || { cat server.log; exit 1; }
-        curl -sf http://localhost:3333/ | grep -q '"running":true'
-        grep -q '@antelopejs/dms-frontend-vue' info.json
-        curl -s -o /dev/null -w '%{http_code}' 'http://localhost:5010/dms/page?path=/home' | grep -q 200
       renovate-sync: false
       test-job: true
       docs-files: |
@@ -103,8 +90,18 @@ jobs:
     secrets:
       RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  module-locks:
+    needs: ci
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+      actions: read
+    uses: AntelopeJS/.github/.github/workflows/module-locks-renovate.yml@v2
+    secrets:
+      RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
   verdict:
-    needs: [ci, demo-drift, renovate-sync]
+    needs: [ci, demo-drift, renovate-sync, module-locks]
     if: ${{ !cancelled() }}
     permissions: {}
     uses: AntelopeJS/.github/.github/workflows/ci-verdict.yml@v2
