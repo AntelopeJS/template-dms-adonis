@@ -43,8 +43,9 @@ jobs:
       # every scaffolded project, whose copy of this workflow skips that block.
       # They run in a job of their own, split here into 3 shards by `node
       # --test-shard`; a scaffolded project keeps 1 shard. The journeys start
-      # the server a user runs. The last shard also typechecks them, then runs
-      # the build, the only extra command a scaffolded project runs.
+      # the server a user runs. The last shard also typechecks them and, on
+      # Linux, compares demo/ with template-dms-demo main, then runs the build,
+      # the only extra command a scaffolded project runs.
       extra-commands-job: true
       extra-commands-shards: ${{ github.repository == 'AntelopeJS/template-dms-adonis' && 3 || 1 }}
       extra-commands: |
@@ -55,6 +56,7 @@ jobs:
           fi
           [ "${shard%/*}" = "${shard#*/}" ] || exit 0
           pnpm exec tsc -p .github/scripts/template
+          [ "${RUNNER_OS:-}" != Linux ] || pnpm demo:check
         fi
         pnpm build
       renovate-sync: false
@@ -65,22 +67,6 @@ jobs:
       nightly: ${{ inputs.nightly == true }}
     permissions:
       contents: read
-  demo-drift:
-    if: github.repository == 'AntelopeJS/template-dms-adonis'
-    runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: AntelopeJS/template-dms-demo
-          ref: main
-          path: .template-dms-demo
-          persist-credentials: false
-      - run: scripts/check-demo.sh .template-dms-demo
   renovate-sync:
     if: >-
       github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
@@ -101,7 +87,7 @@ jobs:
       RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
   verdict:
-    needs: [ci, demo-drift, renovate-sync, module-locks]
+    needs: [ci, renovate-sync, module-locks]
     if: ${{ !cancelled() }}
     permissions: {}
     uses: AntelopeJS/.github/.github/workflows/ci-verdict.yml@v2
