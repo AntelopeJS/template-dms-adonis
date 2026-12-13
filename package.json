@@ -69,7 +69,7 @@
     "@adonisjs/assembler": "^8.6.0",
     "@adonisjs/eslint-plugin": "^2.2.2",
     "@adonisjs/tsconfig": "^2.0.0",
-    "@antelopejs/agent-skills": "~0.11.3",
+    "@antelopejs/agent-skills": "~0.13.0",
     "@antelopejs/dms-frontend": "~0.13.1",
     "@antelopejs/tooling-configs": "~0.11.7",
     "@japa/assert": "^4.2.0",
