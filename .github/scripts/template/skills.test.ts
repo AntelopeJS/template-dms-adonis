@@ -8,7 +8,7 @@ import { scaffolded } from './stack.ts'
 await test('skills-sync-on-install', () => {
   for (const folder of ['.claude/skills', '.agents/skills']) {
     assert.ok(
-      existsSync(join(scaffolded(), folder, 'dms--dms')),
+      existsSync(join(scaffolded(), folder, 'dms')),
       `pnpm install linked the dms skill into ${folder}`
     )
   }
