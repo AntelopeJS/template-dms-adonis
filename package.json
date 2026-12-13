@@ -48,10 +48,10 @@
   },
   "dependencies": {
     "@adonisjs/core": "^7.6.0",
-    "@antelopejs/api": "~1.7.13",
+    "@antelopejs/api": "~1.8.0",
     "@antelopejs/auth-jwt": "~1.2.0",
-    "@antelopejs/core": "~1.25.4",
-    "@antelopejs/dms": "~0.28.0",
+    "@antelopejs/core": "~1.26.1",
+    "@antelopejs/dms": "~0.30.0",
     "@antelopejs/dms-api": "~0.11.0",
     "@antelopejs/dms-automation": "~0.15.0",
     "@antelopejs/dms-database": "~0.9.0",
@@ -70,7 +70,7 @@
     "@adonisjs/eslint-plugin": "^2.2.2",
     "@adonisjs/tsconfig": "^2.0.0",
     "@antelopejs/agent-skills": "~0.11.3",
-    "@antelopejs/dms-frontend": "~0.11.19",
+    "@antelopejs/dms-frontend": "~0.13.0",
     "@antelopejs/tooling-configs": "~0.11.7",
     "@japa/assert": "^4.2.0",
     "@japa/plugin-adonisjs": "^5.2.0",
@@ -89,7 +89,7 @@
   "packageManager": "pnpm@10.34.9",
   "pnpm": {
     "overrides": {
-      "@antelopejs/interface-dms": "0.19.0"
+      "@antelopejs/interface-dms": "0.20.0"
     },
     "onlyBuiltDependencies": [
       "@swc/core",
