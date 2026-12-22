@@ -89,7 +89,7 @@
   "packageManager": "pnpm@10.34.10",
   "pnpm": {
     "overrides": {
-      "@antelopejs/interface-dms": "0.21.4"
+      "@antelopejs/interface-dms": "0.21.7"
     },
     "onlyBuiltDependencies": [
       "@swc/core",
