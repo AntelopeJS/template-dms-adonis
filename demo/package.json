@@ -20,12 +20,12 @@
     "@antelopejs/interface-data-api": "~0.9.0",
     "@antelopejs/interface-database": "~0.4.6",
     "@antelopejs/interface-database-decorators": "~0.6.0",
-    "@antelopejs/interface-dms": "~0.21.0",
+    "@antelopejs/interface-dms": "~0.22.0",
     "@antelopejs/interface-dms-automation": "~0.7.5",
     "@antelopejs/interface-dms-mailing": "~0.11.11",
     "@antelopejs/interface-dms-marketing": "~0.9.3",
-    "@antelopejs/interface-dms-media": "~0.9.0",
-    "@antelopejs/interface-dms-saas": "~0.16.0"
+    "@antelopejs/interface-dms-media": "~0.10.0",
+    "@antelopejs/interface-dms-saas": "~0.17.0"
   },
   "devDependencies": {
     "@antelopejs/tooling-configs": "~0.12.0",
