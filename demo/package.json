@@ -7,7 +7,7 @@
   "scripts": {
     "prepare": "antelopejs-tsc && ajs dms prepare-types -q --out frontend-vue/.dms-types",
     "build": "rimraf dist && antelopejs-tsc",
-    "typecheck": "antelopejs-tsc --noEmit",
+    "typecheck": "antelopejs-tsc --noEmit && tsc --noEmit -p ./tsconfig.config.json",
     "lint": "oxlint --type-aware --max-warnings=0 && pnpm --dir frontend-vue lint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
