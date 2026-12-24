@@ -80,11 +80,14 @@
     "cross-env": "^10.1.0",
     "hot-hook": "^1.1.0",
     "knip": "^6.46.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "^7.0.2007",
     "pino-pretty": "^13.2.0",
     "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "packageManager": "pnpm@10.34.10",
   "pnpm": {
