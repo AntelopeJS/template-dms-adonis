@@ -198,8 +198,8 @@ importers:
         version: 3.5.45(typescript@6.0.3)
     devDependencies:
       '@antelopejs/tooling-configs':
-        specifier: https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3
-        version: https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.56.2(@clack/prompts@1.9.0))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(playwright-core@1.66.1)(sharp@0.35.6(@types/node@26.6.12))
+        specifier: https://pkg.pr.new/@antelopejs/tooling-configs@07f8730
+        version: https://pkg.pr.new/@antelopejs/tooling-configs@07f8730(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.56.2(@clack/prompts@1.9.0))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(playwright-core@1.66.1)(sharp@0.35.6(@types/node@26.6.12))
       '@nuxt/eslint-config':
         specifier: ^1.17.0
         version: 1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
@@ -628,9 +628,9 @@ packages:
       sharp:
         optional: true
 
-  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3':
-    resolution: {integrity: sha512-fJ/ijnK0IXseDCgtCbwmT3BdEymCsm0qgjuMJOvdYW2Tl4RUaHR2M9BdAn1K5bdBCZLn1KKoiAkr6of580C/xw==, tarball: https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3}
-    version: 0.0.0-pr.675.656.g61a01c3
+  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@07f8730':
+    resolution: {integrity: sha512-LOWvJHGvUF0VG4tapGgy0CS5asuuGi07k3qWnmrn6SDpo1dLTn8wxl0d4Mngc/jbCMAGQNcWeDc7xfG5g5r28w==, tarball: https://pkg.pr.new/@antelopejs/tooling-configs@07f8730}
+    version: 0.0.0-pr.675.657.g07f8730
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -7273,7 +7273,7 @@ snapshots:
       playwright-core: 1.66.1
       sharp: 0.35.6(@types/node@24.19.5)
 
-  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.56.2(@clack/prompts@1.9.0))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(playwright-core@1.66.1)(sharp@0.35.6(@types/node@26.6.12))':
+  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@07f8730(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.73.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.45)(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.56.2(@clack/prompts@1.9.0))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(playwright-core@1.66.1)(sharp@0.35.6(@types/node@26.6.12))':
     dependencies:
       '@intlify/message-compiler': 11.5.3
       '@oxlint/plugins': 1.98.0

@@ -19,7 +19,7 @@
     "vue": "^3.5.45"
   },
   "devDependencies": {
-    "@antelopejs/tooling-configs": "https://pkg.pr.new/@antelopejs/tooling-configs@61a01c3",
+    "@antelopejs/tooling-configs": "https://pkg.pr.new/@antelopejs/tooling-configs@07f8730",
     "@nuxt/eslint-config": "^1.17.0",
     "@nuxt/ui": "4.13.3",
     "@vitejs/plugin-vue": "^6.0.11",
