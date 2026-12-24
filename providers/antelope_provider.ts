@@ -80,6 +80,7 @@ export default class AntelopeProvider {
             ...(!this.app.inProduction && { options: { serverSelectionTimeoutMS: 2000 } }),
           },
         },
+        '@antelopejs/event-store-database': {},
         '@antelopejs/auth-jwt': {
           config: { secret: env.get('DMS_JWT_SECRET') },
         },

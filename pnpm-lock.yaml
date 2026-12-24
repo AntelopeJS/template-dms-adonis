@@ -50,12 +50,15 @@ importers:
       '@antelopejs/dms-saas':
         specifier: ~0.20.0
         version: 0.20.2(@types/node@24.19.5)
+      '@antelopejs/event-store-database':
+        specifier: ~0.1.0
+        version: 0.1.0
       '@antelopejs/file-storage-local':
         specifier: ~0.3.0
         version: 0.3.0
       '@antelopejs/mongodb':
-        specifier: ~1.9.0
-        version: 1.9.3
+        specifier: ~1.9.4
+        version: 1.9.4
       '@antelopejs/nodemailer':
         specifier: ~0.0.17
         version: 0.0.17
@@ -446,6 +449,10 @@ packages:
       typescript:
         optional: true
 
+  '@antelopejs/event-store-database@0.1.0':
+    resolution: {integrity: sha512-6Nfjk02pJMA3i7d5hVeHTWBMm1BttUBnJuc13Y3WG8C8TBHjVPBiaqzy3NOEE7DhQRNb0+ew4krKr1U2b70tug==}
+    engines: {node: '>=24'}
+
   '@antelopejs/file-storage-local@0.3.0':
     resolution: {integrity: sha512-KQfd1GLb5eQ5DJDn5JNjxfSBrUmqbC+iFpeM0KtynzQEhsjUK/UKfYAdkDUj8N4K3o6ZYdZwGieneRniWaN0Fw==}
 
@@ -543,6 +550,12 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
+  '@antelopejs/interface-event-store@0.1.0':
+    resolution: {integrity: sha512-W66KbrwFYXsST1ec41pSBUxDPvhHgbI6I2laeZfdixiY25T42PFPhdnwAcLbbNzxQN0wHhLq1QSs0/8dwB7U5Q==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@antelopejs/interface-core': ~0.5.1
+
   '@antelopejs/interface-file-storage@0.1.11':
     resolution: {integrity: sha512-ejVGj46YaxGiLvH1x+dauIHx3abD90cD+V/u+RiZE4bPLsiYEEldOblsl4Fu7D8bvpJFyF7HyedwQAX31tceFQ==}
     peerDependencies:
@@ -556,8 +569,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
-  '@antelopejs/mongodb@1.9.3':
-    resolution: {integrity: sha512-EaYhsCPjUlVlKTXdqKvHJvZNurugBMnAkA+zn5DvkgC53wel5guje9NOAsNHBaXdmMIxIQUTK614GstwtCeumg==}
+  '@antelopejs/mongodb@1.9.4':
+    resolution: {integrity: sha512-Tp08PR/D/2tlI4RfgKJELsL3g9MtZVCTWPE6PSUoN3g/KAZM50c+LONRTyclNeRcyswkCY/0sM7dATqx6cW7HA==}
     engines: {node: '>=20.19.0'}
 
   '@antelopejs/nodemailer@0.0.17':
@@ -7284,6 +7297,12 @@ snapshots:
       - react-native-b4a
       - supports-color
 
+  '@antelopejs/event-store-database@0.1.0':
+    dependencies:
+      '@antelopejs/interface-core': 0.5.5
+      '@antelopejs/interface-database': 0.4.6(@antelopejs/interface-core@0.5.5)
+      '@antelopejs/interface-event-store': 0.1.0(@antelopejs/interface-core@0.5.5)
+
   '@antelopejs/file-storage-local@0.3.0':
     dependencies:
       '@antelopejs/interface-api': 0.4.0(@antelopejs/interface-core@0.5.5)
@@ -7384,6 +7403,10 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.5
 
+  '@antelopejs/interface-event-store@0.1.0(@antelopejs/interface-core@0.5.5)':
+    dependencies:
+      '@antelopejs/interface-core': 0.5.5
+
   '@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.5)':
     dependencies:
       '@antelopejs/interface-core': 0.5.5
@@ -7409,7 +7432,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@antelopejs/mongodb@1.9.3':
+  '@antelopejs/mongodb@1.9.4':
     dependencies:
       '@antelopejs/interface-core': 0.5.5
       '@antelopejs/interface-database': 0.4.6(@antelopejs/interface-core@0.5.5)
