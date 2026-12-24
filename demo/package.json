@@ -28,7 +28,7 @@
     "@antelopejs/interface-dms-saas": "~0.16.0"
   },
   "devDependencies": {
-    "@antelopejs/tooling-configs": "~0.11.7",
+    "@antelopejs/tooling-configs": "~0.12.0",
     "@types/node": "^26.6.12",
     "knip": "^6.46.1",
     "oxfmt": "^0.81.0",
