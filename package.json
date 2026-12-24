@@ -62,7 +62,7 @@
     "@antelopejs/dms-saas": "~0.20.0",
     "@antelopejs/event-store-database": "~0.1.0",
     "@antelopejs/file-storage-local": "~0.3.0",
-    "@antelopejs/mongodb": "~1.9.0",
+    "@antelopejs/mongodb": "~1.9.4",
     "@antelopejs/nodemailer": "~0.0.17",
     "reflect-metadata": "^0.2.2"
   },
