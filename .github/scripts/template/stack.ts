@@ -23,6 +23,7 @@ export const EXPECTED_MODULES = [
   'template-dms-demo',
   '@antelopejs/api',
   '@antelopejs/mongodb',
+  '@antelopejs/event-store-database',
   '@antelopejs/auth-jwt',
   '@antelopejs/file-storage-local',
   '@antelopejs/nodemailer',

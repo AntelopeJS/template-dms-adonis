@@ -36,7 +36,8 @@ installer, translated in English and French.
   API and served on `:3001`.
 - Loads `@antelopejs/dms` with `dms-api`, `dms-database`, `dms-automation`,
   `dms-saas`, `dms-lang`, `dms-media`, `dms-marketing` and `dms-mailing`, on
-  MongoDB, `auth-jwt`, local file storage and nodemailer.
+  MongoDB, `event-store-database`, `auth-jwt`, local file storage and
+  nodemailer.
 
 Prefer [`template-dms-demo`](https://github.com/AntelopeJS/template-dms-demo)
 if you do not already have a Node.js app. There the `ajs` CLI owns the process
