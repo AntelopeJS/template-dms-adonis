@@ -63,7 +63,7 @@
     "@antelopejs/event-store-database": "~0.1.0",
     "@antelopejs/file-storage-local": "~0.3.1",
     "@antelopejs/mongodb": "~1.9.4",
-    "@antelopejs/nodemailer": "~0.0.17",
+    "@antelopejs/nodemailer": "~0.1.0",
     "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
