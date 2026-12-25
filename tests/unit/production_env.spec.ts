@@ -45,4 +45,23 @@ test.group('Production environment', () => {
       `secrets the refusal does not name:\n${output}`
     )
   }).timeout(BOOT_TIMEOUT_MS + 5000)
+
+  test('a production server refuses plain-http cookies for a dashboard on https', async ({
+    assert,
+  }) => {
+    const { code, output } = await startProduction({
+      DMS_COOKIE_SECURE: 'false',
+      DMS_CLIENT_BASE_URL: 'https://dashboard.example.com',
+    })
+    assert.equal(code, 1, output)
+    assert.include(output, '"DMS_COOKIE_SECURE"')
+  }).timeout(BOOT_TIMEOUT_MS + 5000)
+
+  test('a production server accepts them for a dashboard on http', async ({ assert }) => {
+    const { output } = await startProduction({
+      DMS_COOKIE_SECURE: 'false',
+      DMS_CLIENT_BASE_URL: 'http://localhost:3001',
+    })
+    assert.notInclude(output, '"DMS_COOKIE_SECURE"')
+  }).timeout(BOOT_TIMEOUT_MS + 5000)
 })

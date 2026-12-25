@@ -14,6 +14,17 @@ function secret(name: string, value?: string) {
   return checked
 }
 
+/** `DMS_COOKIE_SECURE`. Production refuses `false` when browsers reach the dashboard over https. */
+function cookieSecure(name: string, value?: string) {
+  const isHttps = process.env.DMS_CLIENT_BASE_URL?.startsWith('https:')
+  if (process.env.NODE_ENV === 'production' && value === 'false' && isHttps) {
+    throw new Error(
+      `"${name}" is false while DMS_CLIENT_BASE_URL is on https: remove it, so that browsers send the session cookies over https only`
+    )
+  }
+  return value
+}
+
 /**
  * The validated environment. `Env.create` checks every variable below when the application
  * boots and casts each value to its JavaScript type.
@@ -46,6 +57,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   DMS_BOOTSTRAP_SECRET: secret,
   /** Encrypts the dashboard's session cookies. Only the dashboard reads it, from the same `.env`. */
   DMS_SESSION_SECRET: (name, value) => value && secret(name, value),
+  /** Only the dashboard reads it, from the same `.env`: `false` lets its cookies travel over http. */
+  DMS_COOKIE_SECURE: cookieSecure,
   /**
    * The setup token of the first administrator, at least 16 characters. When it is empty,
    * development prints the token the DMS generates and production shows `<DMS_SETUP_TOKEN>`
