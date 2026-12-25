@@ -221,7 +221,7 @@ export async function mongosh(mongo: Mongo, script: string): Promise<string> {
   return result.stdout.trim()
 }
 
-function isString(value: unknown): value is string {
+export function isString(value: unknown): value is string {
   return typeof value === 'string'
 }
 

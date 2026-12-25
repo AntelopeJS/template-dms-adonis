@@ -8,6 +8,8 @@ import {
   DEFAULT_DATABASE,
   DEMO_FRONTEND_MODULE,
   getJson,
+  isRecord,
+  isString,
   mongosh,
   mustRun,
   root,
@@ -34,6 +36,89 @@ await test('demo-content', async (t) => {
         `db.getSiblingDB('${DEFAULT_DATABASE}')['dms-tenant__helio_customers'].countDocuments({ _instance: 'default' })`
       )
       assert.ok(Number(customers) > 0, "the first workspace holds Helio's customers")
+    })
+  })
+})
+
+const PASSWORD = 'Test0wner!'
+/** The tables a member of a new workspace opens, by their route under `/api/helio`. */
+const WORKSPACE_TABLES = ['customers', 'quotes', 'projects', 'invoices', 'products']
+
+/** Creates a workspace at the public sign-up and logs its owner in. */
+async function signUp(api: string): Promise<{ tenant: string; token: string }> {
+  const post = async (
+    path: string,
+    body: Record<string, string | boolean | Record<string, never>>
+  ) => {
+    const response = await fetch(`${api}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const answer: unknown = await response.json()
+    assert.ok(response.ok && isRecord(answer), `${path} answers ${response.status}`)
+    return answer
+  }
+  const email = 'second@example.com'
+  const { tenantId } = await post('/api/saas/register', {
+    email,
+    name: 'Second',
+    password: PASSWORD,
+    workspaceName: 'Second workspace',
+    hasAcceptedLegal: true,
+    extras: {},
+  })
+  const { access_token: token } = await post('/api/auth/login', { email, password: PASSWORD })
+  assert.ok(isString(tenantId) && isString(token))
+  return { tenant: tenantId, token }
+}
+
+await test('demo-workspaces', async (t) => {
+  const project = copyProject()
+  t.after(() => project.remove())
+  await withMongo(async (mongo) => {
+    const ports = await writeEnv(project.dir, mongo)
+    await withServer(project.dir, ports, async () => {
+      const api = `http://localhost:${ports.api}`
+      const second = await signUp(api)
+      const read = async (path: string) => {
+        const response = await fetch(`${api}/api/helio/${path}`, {
+          headers: { authorization: `Bearer ${second.token}` },
+        })
+        return { status: response.status, body: await response.text() }
+      }
+      const inDatabase = (table: string, query: string) =>
+        mongosh(
+          mongo,
+          `JSON.stringify(db.getSiblingDB('${DEFAULT_DATABASE}')['dms-tenant__helio_${table}'].${query})`
+        )
+      const firstIds = new Map<string, string>()
+      for (const table of WORKSPACE_TABLES) {
+        const listed = await read(`${table}/list?limit=100`)
+        assert.equal(listed.status, 200, `the second workspace lists its ${table}: ${listed.body}`)
+        const rows: unknown = JSON.parse(listed.body)
+        assert.ok(isRecord(rows) && Array.isArray(rows.results))
+        const ids = rows.results.map((row: unknown) => (isRecord(row) ? String(row._id) : ''))
+        firstIds.set(table, ids[0] ?? '')
+        const owners = await inDatabase(
+          table,
+          `distinct('_instance', { _id: { $in: ${JSON.stringify(ids)} } })`
+        )
+        assert.equal(
+          owners,
+          JSON.stringify([second.tenant]),
+          `every one of the ${table} it lists is its own`
+        )
+      }
+      const own = encodeURIComponent(firstIds.get('projects') ?? '')
+      const page = await read(`project-detail/${own}`)
+      assert.equal(page.status, 200, `it opens its own project: ${page.body}`)
+      const foreign: unknown = JSON.parse(
+        await inDatabase('customers', "findOne({ _instance: 'default' })._id")
+      )
+      assert.ok(isString(foreign), 'the first workspace holds customers')
+      const refused = await read(`customers/get?id=${encodeURIComponent(foreign)}`)
+      assert.equal(refused.status, 404, "it cannot open the first workspace's customer")
     })
   })
 })
