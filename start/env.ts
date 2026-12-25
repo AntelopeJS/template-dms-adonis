@@ -53,6 +53,17 @@ export default await Env.create(new URL('../', import.meta.url), {
    */
   DMS_SETUP_TOKEN: Env.schema.string.optional(),
 
+  /**
+   * The SMTP server that sends the mail. Without `SMTP_HOST`, every mail goes to a temporary
+   * Ethereal test mailbox instead of its recipient, and production warns about it at each start.
+   * `SMTP_PORT` is 587 by default, and `SMTP_FROM` is the sender of a mail that names none.
+   */
+  SMTP_HOST: Env.schema.string.optional(),
+  SMTP_PORT: Env.schema.number.optional(),
+  SMTP_USER: Env.schema.string.optional(),
+  SMTP_PASSWORD: Env.schema.string.optional(),
+  SMTP_FROM: Env.schema.string.optional(),
+
   /** The Stripe account of `@antelopejs/dms-saas`. The demo runs on test placeholders. */
   STRIPE_SECRET_KEY: Env.schema.string(),
   STRIPE_PUBLISHABLE_KEY: Env.schema.string(),

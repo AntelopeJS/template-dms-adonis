@@ -117,6 +117,12 @@ value of its own, such as the output of `openssl rand -hex 32`.
 The `STRIPE_*` placeholders of `.env` boot `dms-saas` and let you browse every
 page, in production too. Real keys are only needed for its billing flows.
 
+Mail goes to a temporary [Ethereal](https://ethereal.email) test mailbox and
+reaches no recipient. To send it for real, set
+`SMTP_HOST`, and `SMTP_PORT` (587 by default), `SMTP_USER`, `SMTP_PASSWORD` and
+`SMTP_FROM` where your server needs them. A production server without `SMTP_HOST`
+warns about it at each start.
+
 To run the production build, `pnpm build` writes it to `build/`, with the demo
 module under `build/demo`:
 
