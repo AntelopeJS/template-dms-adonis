@@ -1,0 +1,9 @@
+.git
+**/.env
+**/.env.*
+!.env.example
+.antelope
+.dms-frontend
+**/node_modules
+tmp
+**/*.log
