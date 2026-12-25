@@ -109,9 +109,13 @@ you type. Run
 `pnpm frontend:build` again after you add or remove a DMS module.
 
 `ajs dms dev` (hot reload) does not work in embedded mode, because it needs a
-backend started by `ajs project dev`. Replace the development secrets of `.env` before
-you deploy. The `STRIPE_*` placeholders of `.env` boot `dms-saas` and let you
-browse every page. Real keys are only needed for its billing flows.
+backend started by `ajs project dev`. In production the server refuses the
+development secrets of `.env`: before you deploy, give `DMS_JWT_SECRET`,
+`DMS_HTML_RENDER_SECRET`, `DMS_BOOTSTRAP_SECRET` and `DMS_SESSION_SECRET` each a
+value of its own, such as the output of `openssl rand -hex 32`.
+
+The `STRIPE_*` placeholders of `.env` boot `dms-saas` and let you browse every
+page, in production too. Real keys are only needed for its billing flows.
 
 To run the production build, `pnpm build` writes it to `build/`, with the demo
 module under `build/demo`:

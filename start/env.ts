@@ -1,5 +1,19 @@
 import { Env } from '@adonisjs/core/env'
 
+/** Every development secret `.env.example` publishes contains it. */
+const PUBLISHED_SECRET_MARK = 'change-me'
+
+/** A signing secret. Production refuses the value `.env.example` publishes. */
+function secret(name: string, value?: string) {
+  const checked = Env.schema.string()(name, value)
+  if (process.env.NODE_ENV === 'production' && checked.includes(PUBLISHED_SECRET_MARK)) {
+    throw new Error(
+      `Development value in environment variable "${name}". It is public: set a value of your own in production, such as the output of "openssl rand -hex 32"`
+    )
+  }
+  return checked
+}
+
 /**
  * The validated environment. `Env.create` checks every variable below when the application
  * boots and casts each value to its JavaScript type.
@@ -22,14 +36,16 @@ export default await Env.create(new URL('../', import.meta.url), {
    */
   DMS_API_BASE_URL: Env.schema.string(),
   DMS_CLIENT_BASE_URL: Env.schema.string(),
-  DMS_JWT_SECRET: Env.schema.string(),
+  DMS_JWT_SECRET: secret,
   /** Signs the backend's calls to the dashboard's HTML renderer; the dashboard holds the same value. */
-  DMS_HTML_RENDER_SECRET: Env.schema.string(),
+  DMS_HTML_RENDER_SECRET: secret,
   /**
    * The dashboard bootstrap credential. The DMS and the dashboard (`ajs dms build`) both read
    * this one from `.env`, in development and in production.
    */
-  DMS_BOOTSTRAP_SECRET: Env.schema.string(),
+  DMS_BOOTSTRAP_SECRET: secret,
+  /** Encrypts the dashboard's session cookies. Only the dashboard reads it, from the same `.env`. */
+  DMS_SESSION_SECRET: (name, value) => value && secret(name, value),
   /**
    * The setup token of the first administrator, at least 16 characters. When it is empty,
    * development prints the token the DMS generates and production shows `<DMS_SETUP_TOKEN>`
