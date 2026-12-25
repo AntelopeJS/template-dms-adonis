@@ -25,7 +25,7 @@ installer, translated in English and French.
   found in `package.json`, adds the demo module and gives each module those
   public options.
 - The demo is a local AntelopeJS module in `demo/`, loaded by the provider from
-  that folder. `demo/src` holds its pages, MongoDB tables, fixtures and
+  that folder. `demo/src` holds its pages, MongoDB tables, sample data and
   controllers, `demo/content` the Markdown of its home page and
   `demo/frontend-vue` its frontend module and translations. It is a workspace
   package with its own TypeScript, lint and format configs, built to
@@ -98,8 +98,8 @@ creates the administrator, without the token:
 
 Open that address with your token in place of `<DMS_SETUP_TOKEN>`. The first-run wizard creates the administrator; after that
 the dashboard at `http://localhost:3001` shows the sign-in page, and the demo's
-home page once you sign in. The DMS writes the Helio data once, when it
-creates its `default` tenant on an empty database. To get it back, start
+home page once you sign in. Each workspace gets its own Helio data the first
+time it is used, and keeps it from then on. To get the sample data back, start
 against an empty database. Set `HELIO_SIMULATORS=off` in the environment to
 stop the live service desk and fleet monitoring simulators. The line
 repeats at every start until an administrator exists. With `DMS_SETUP_TOKEN`

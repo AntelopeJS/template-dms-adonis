@@ -31,9 +31,9 @@ await test('demo-content', async (t) => {
       assert.equal(home.status, 200, 'the demo home page is a DMS page')
       const customers = await mongosh(
         mongo,
-        `db.getSiblingDB('${DEFAULT_DATABASE}')['template-dms-demo__helio_customers'].countDocuments()`
+        `db.getSiblingDB('${DEFAULT_DATABASE}')['dms-tenant__helio_customers'].countDocuments({ _instance: 'default' })`
       )
-      assert.ok(Number(customers) > 0, "Helio's customer fixtures are seeded")
+      assert.ok(Number(customers) > 0, "the first workspace holds Helio's customers")
     })
   })
 })
