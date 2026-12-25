@@ -132,7 +132,10 @@ node bin/server.js
 reads the project's `pnpm-workspace.yaml` and reinstalls the whole workspace
 without its development dependencies. `pnpm build` leaves `.env` out of
 `build/`, and the server refuses to start without its variables: copy it for a
-local run, or set them in the environment of the deployment.
+local run, or set them in the environment of the deployment. The built server
+runs in production, even with the `NODE_ENV=development` of a copied `.env`, so
+replace the development secrets of `.env` before you copy it. To run it in another mode, set
+`NODE_ENV` in the environment.
 
 ## Documentation
 
