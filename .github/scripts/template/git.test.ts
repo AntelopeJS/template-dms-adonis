@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 
-import { copyProject, mustRun, run } from './stack.ts'
+import { copyProject, mustRun, run, scaffolded } from './stack.ts'
 
 await test('gitignore', async (t) => {
   const project = copyProject()
@@ -33,4 +33,37 @@ await test('gitignore', async (t) => {
     [],
     'no secret, dependency or build file is left untracked'
   )
+})
+
+await test('dockerignore', async (t) => {
+  const project = copyProject()
+  const image = `template-dms-adonis-image-${process.pid}`
+  t.after(async () => {
+    await run('docker', ['rmi', '-f', image], { cwd: scaffolded() })
+    project.remove()
+  })
+  const cwd = project.dir
+  const local = ['.env', '.env.production.local', 'build/.env', '.antelope/dms-dev.json']
+  for (const path of local) {
+    mkdirSync(dirname(join(cwd, path)), { recursive: true })
+    writeFileSync(join(cwd, path), 'made-up\n')
+  }
+  cpSync(join(cwd, 'package.json'), join(cwd, 'build/package.json'))
+  const dockerfile = join(cwd, 'Dockerfile')
+  writeFileSync(dockerfile, 'FROM mongo:7\nWORKDIR /app\nCOPY . .\n')
+  await mustRun('docker', ['build', '-q', '-t', image, '.'], { cwd })
+  const listed = await mustRun(
+    'docker',
+    ['run', '--rm', '--entrypoint', 'find', image, '.', '-type', 'f'],
+    { cwd }
+  )
+  const files = listed.stdout.split('\n').map((path) => path.replace('./', ''))
+  assert.deepEqual(
+    local.filter((path) => files.includes(path)),
+    [],
+    'the image holds no local file'
+  )
+  for (const path of ['.env.example', 'package.json', 'build/package.json', 'demo/src/index.ts']) {
+    assert.ok(files.includes(path), `the image holds ${path}`)
+  }
 })
