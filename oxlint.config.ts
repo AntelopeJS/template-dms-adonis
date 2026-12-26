@@ -9,7 +9,7 @@ export default defineConfig({
   extends: [antelopePreset()],
   plugins: ['eslint', 'typescript', 'node', 'oxc', 'import', 'promise', 'unicorn'],
   jsPlugins: [{ name: 'adonisjs', specifier: '@adonisjs/eslint-plugin' }],
-  ignorePatterns: [...ANTELOPE_IGNORE_PATTERNS, '.dms-frontend/**', 'demo/**'],
+  ignorePatterns: [...ANTELOPE_IGNORE_PATTERNS, '.dms-frontend/**', 'demo/**', 'protocol/**'],
   rules: {
     'adonisjs/prefer-lazy-controller-import': 'error',
     'adonisjs/prefer-lazy-listener-import': 'error',
