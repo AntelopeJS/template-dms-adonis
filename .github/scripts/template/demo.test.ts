@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -14,6 +14,7 @@ import {
   mongosh,
   mustRun,
   root,
+  sleep,
   withMongo,
   withServer,
   writeEnv,
@@ -44,23 +45,37 @@ await test('demo-content', async (t) => {
 /** The tables a member of a new workspace opens, by their route under `/api/helio`. */
 const WORKSPACE_TABLES = ['customers', 'quotes', 'projects', 'invoices', 'products']
 
-/** Creates a workspace at the public sign-up and logs its owner in. */
+const PLANS_TIMEOUT_MS = 30_000
+
+/**
+ * Creates a workspace at the public sign-up and logs its owner in. The first start on an empty
+ * database answers `/dms/info` before it has written the plans: the sign-up answers 409 until then.
+ */
 async function signUp(api: string): Promise<{ tenant: string; token: string }> {
   const post = async (
     path: string,
     body: Record<string, string | boolean | Record<string, never>>
   ) => {
-    const response = await fetch(`${api}${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    const answer: unknown = await response.json()
-    assert.ok(response.ok && isRecord(answer), `${path} answers ${response.status}`)
+    const send = () =>
+      fetch(`${api}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    const deadline = Date.now() + PLANS_TIMEOUT_MS
+    let response = await send()
+    while (response.status === 409 && Date.now() < deadline) {
+      await sleep(250)
+      response = await send()
+    }
+    const text = await response.text()
+    assert.ok(response.ok, `${path} answers ${response.status}: ${text}`)
+    const answer: unknown = JSON.parse(text)
+    assert.ok(isRecord(answer))
     return answer
   }
   const email = 'second@example.com'
-  const password = `Aa1!${randomBytes(12).toString('hex')}`
+  const password = `Second ${randomUUID()}`
   const { tenantId } = await post('/api/saas/register', {
     email,
     name: 'Second',
