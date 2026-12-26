@@ -1,0 +1,67 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
+import { parseEnv } from 'node:util'
+import { test } from '@japa/runner'
+import app from '@adonisjs/core/services/app'
+
+const BOOT_TIMEOUT_MS = 30_000
+
+/** The Stripe placeholders are left out: `@antelopejs/dms-saas` runs on them without a Stripe account. */
+const isSigningSecret = (name: string) => name.endsWith('_SECRET') && !name.startsWith('STRIPE_')
+
+const exampleEnv = async () => parseEnv(await readFile(app.makePath('.env.example'), 'utf8'))
+
+/** Starts a production server on the values of `.env.example` and returns its exit code and output. */
+async function startProduction(variables: NodeJS.ProcessEnv = {}) {
+  const server = spawn(process.execPath, ['--import', '@poppinss/ts-exec', 'bin/server.ts'], {
+    cwd: app.makePath(),
+    env: {
+      ...process.env,
+      ...(await exampleEnv()),
+      NODE_ENV: 'production',
+      APP_KEY: 'a'.repeat(32),
+      ...variables,
+    },
+    timeout: BOOT_TIMEOUT_MS,
+    killSignal: 'SIGKILL',
+  })
+  let output = ''
+  server.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()))
+  server.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()))
+  await once(server, 'close')
+  return { code: server.exitCode, output }
+}
+
+test.group('Production environment', () => {
+  test('a production server refuses every secret .env.example publishes', async ({ assert }) => {
+    const { code, output } = await startProduction()
+    assert.equal(code, 1, output)
+    const published = Object.keys(await exampleEnv()).filter(isSigningSecret)
+    assert.isNotEmpty(published)
+    assert.deepEqual(
+      published.filter((name) => !output.includes(`"${name}"`)),
+      [],
+      `secrets the refusal does not name:\n${output}`
+    )
+  }).timeout(BOOT_TIMEOUT_MS + 5000)
+
+  test('a production server refuses plain-http cookies for a dashboard on https', async ({
+    assert,
+  }) => {
+    const { code, output } = await startProduction({
+      DMS_COOKIE_SECURE: 'false',
+      DMS_CLIENT_BASE_URL: 'https://dashboard.example.com',
+    })
+    assert.equal(code, 1, output)
+    assert.include(output, '"DMS_COOKIE_SECURE"')
+  }).timeout(BOOT_TIMEOUT_MS + 5000)
+
+  test('a production server accepts them for a dashboard on http', async ({ assert }) => {
+    const { output } = await startProduction({
+      DMS_COOKIE_SECURE: 'false',
+      DMS_CLIENT_BASE_URL: 'http://localhost:3001',
+    })
+    assert.notInclude(output, '"DMS_COOKIE_SECURE"')
+  }).timeout(BOOT_TIMEOUT_MS + 5000)
+})

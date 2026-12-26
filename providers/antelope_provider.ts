@@ -22,6 +22,19 @@ declare module '@antelopejs/core' {
   }
 }
 
+/** The SMTP server of the environment, or a temporary Ethereal test mailbox when it names none. */
+function mailTransport() {
+  const host = env.get('SMTP_HOST')
+  if (!host) return { ethereal: true }
+  const user = env.get('SMTP_USER')
+  return {
+    host,
+    port: env.get('SMTP_PORT', 587),
+    auth: user && { user, pass: env.get('SMTP_PASSWORD') },
+    defaults: { from: env.get('SMTP_FROM') },
+  }
+}
+
 export default class AntelopeProvider {
   private runtime?: AntelopeRuntime
 
@@ -92,9 +105,7 @@ export default class AntelopeProvider {
             stagingExpiration: 24 * 60 * 60,
           },
         },
-        '@antelopejs/nodemailer': {
-          config: { ethereal: true },
-        },
+        '@antelopejs/nodemailer': { config: mailTransport() },
       },
       uses: ['@antelopejs/interface-dms'],
       logging: { channelFilter: { '*': 'warn' } },
@@ -104,6 +115,12 @@ export default class AntelopeProvider {
   }
 
   async start() {
+    if (this.app.inProduction && !env.get('SMTP_HOST')) {
+      const logger = await this.app.container.make('logger')
+      logger.warn(
+        'SMTP_HOST is not set: every e-mail goes to a temporary test mailbox at Ethereal (ethereal.email), a third party, and none reaches its recipient. Set SMTP_HOST to your SMTP server.'
+      )
+    }
     try {
       await this.runtime?.start()
     } catch (error) {
