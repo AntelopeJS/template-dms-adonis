@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomBytes } from 'node:crypto'
 import { cpSync, existsSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -40,7 +41,6 @@ await test('demo-content', async (t) => {
   })
 })
 
-const PASSWORD = 'Test0wner!'
 /** The tables a member of a new workspace opens, by their route under `/api/helio`. */
 const WORKSPACE_TABLES = ['customers', 'quotes', 'projects', 'invoices', 'products']
 
@@ -60,15 +60,16 @@ async function signUp(api: string): Promise<{ tenant: string; token: string }> {
     return answer
   }
   const email = 'second@example.com'
+  const password = `Aa1!${randomBytes(12).toString('hex')}`
   const { tenantId } = await post('/api/saas/register', {
     email,
     name: 'Second',
-    password: PASSWORD,
+    password,
     workspaceName: 'Second workspace',
     hasAcceptedLegal: true,
     extras: {},
   })
-  const { access_token: token } = await post('/api/auth/login', { email, password: PASSWORD })
+  const { access_token: token } = await post('/api/auth/login', { email, password })
   assert.ok(isString(tenantId) && isString(token))
   return { tenant: tenantId, token }
 }
