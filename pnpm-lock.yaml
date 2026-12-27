@@ -409,6 +409,9 @@ importers:
       '@antelopejs/interface-core':
         specifier: ~0.5.4
         version: 0.5.6
+      '@antelopejs/interface-database':
+        specifier: ~0.4.6
+        version: 0.4.8(@antelopejs/interface-core@0.5.6)
       '@antelopejs/interface-database-decorators':
         specifier: ~0.6.0
         version: 0.6.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6))

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it, type TestContext } from "node:test";
 import { type Browser, chromium, type Page } from "playwright-core";
 import type { DEMO_ACCOUNTS } from "../page/seed";
@@ -17,6 +18,10 @@ const digits = async (page: Page) =>
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
+
+/** The menu of a table gives its entries no role. */
+const menuEntry = (page: Page, name: string) =>
+  page.getByText(name, { exact: true });
 
 void describe("a page written in each framework, in a browser", () => {
   let browser: Browser;
@@ -94,6 +99,30 @@ void describe("a page written in each framework, in a browser", () => {
           .locator("tbody", { hasText: "Truck 3" })
           .waitFor({ state: "hidden" });
         assert.equal(await page.locator("tbody tr").count(), 2);
+      });
+
+      void it("downloads the table for the owner, and offers it to nobody else", async (test) => {
+        const { page } = await visit(test, "owner").then(async (owner) => {
+          await owner.open(PAGE_SLUG);
+          return owner;
+        });
+        await button(page, "Table options").first().click();
+        await menuEntry(page, "Export data").waitFor();
+        await picture(page, "export");
+        const arrives = page.waitForEvent("download");
+        await menuEntry(page, "Export data").click();
+        const file = await readFile(await (await arrives).path(), "utf8");
+        assert.match(file, /name,plate,kilometres,status/);
+        assert.equal(file.trim().split("\n").length, 4);
+        const { page: other } = await visit(test, "editor").then(
+          async (editor) => {
+            await editor.open(PAGE_SLUG);
+            return editor;
+          },
+        );
+        await button(other, "Table options").first().click();
+        await menuEntry(other, "Density").waitFor();
+        assert.equal(await menuEntry(other, "Export data").count(), 0);
       });
 
       void it("gives an outsider neither the menu entry nor the table", async (test) => {

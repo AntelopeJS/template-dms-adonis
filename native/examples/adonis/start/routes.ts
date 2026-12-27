@@ -26,6 +26,4 @@ router.post("/own/service/:id", [OwnController, "service"]);
 router.get("/own/listed", [OwnController, "listed"]);
 router.post("/own/undone/:id", [OwnController, "undone"]);
 
-await serveDmsPages(router, [vehicles], {
-  keepsAccessFor: Number(process.env.DMS_KEEPS_ACCESS_FOR ?? 0),
-});
+await serveDmsPages(router, [vehicles]);

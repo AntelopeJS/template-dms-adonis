@@ -5,7 +5,8 @@ type Edits = Record<NativeHostName, PlantedEdit>;
 
 interface NativePlant {
   bug: string;
-  edits: Edits;
+  /** A host without the code of the bug has no edit. */
+  edits: Partial<Edits>;
   /** The checks that must fail, and the only ones that may. */
   caughtBy: string[];
 }
@@ -44,6 +45,12 @@ export const NO_WORKSPACE_FILTER: Edits = {
   },
 };
 
+const NEVER_FORGETS: PlantedEdit = {
+  file: "/native/dist/src/bridge/access.js",
+  find: "kept.clear()",
+  replace: "undefined",
+};
+
 export const NATIVE_PLANTS: NativePlant[] = [
   {
     bug: "a signed-out session keeps working",
@@ -74,6 +81,8 @@ export const NATIVE_PLANTS: NativePlant[] = [
       "refuses the table itself with 403 to a member without the permission",
       "refuses with 403 the edit of a member who may only read, and writes nothing",
       "creates and deletes a row for a member who may, and for nobody else",
+      "refuses a member at once when their role no longer grants the page",
+      "exports the rows the member searched for, and only for who may export",
     ],
   },
   {
@@ -83,6 +92,9 @@ export const NATIVE_PLANTS: NativePlant[] = [
       "sorts numbers as numbers, and counts every row past the page",
       "searches the searchable columns and filters on a value",
       "shows and changes the rows of the member's workspace alone",
+      "exports the rows the member searched for, and only for who may export",
+      "exports every row of the member's workspace, past the first page",
+      "lets the AI agent of a member read, filter and compute on their rows alone",
     ],
   },
   {
@@ -140,6 +152,39 @@ export const NATIVE_PLANTS: NativePlant[] = [
       },
     ),
     caughtBy: ["refuses a field the page does not show, and writes nothing"],
+  },
+  {
+    bug: "a kept access outlives the sign-out and the role",
+    edits: {
+      "native-adonis": NEVER_FORGETS,
+      "native-nest": NEVER_FORGETS,
+    },
+    caughtBy: [
+      "refuses the token of a session that signed out, before it expires",
+      "refuses a member at once when their role no longer grants the page",
+    ],
+  },
+  {
+    bug: "the export skips its permission",
+    edits: everywhere({
+      file: "/native/dist/src/bridge/export.js",
+      find: '["list", "export"]',
+      replace: '["list"]',
+    }),
+    caughtBy: [
+      "exports the rows the member searched for, and only for who may export",
+    ],
+  },
+  {
+    bug: "the export stops at its first page",
+    edits: everywhere({
+      file: "/native/dist/src/bridge/export.js",
+      find: "results.length === 0 || read >= total",
+      replace: "true",
+    }),
+    caughtBy: [
+      "exports every row of the member's workspace, past the first page",
+    ],
   },
 ];
 

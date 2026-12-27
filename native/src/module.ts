@@ -12,6 +12,7 @@ import {
 import { z } from "zod";
 import { contextOf, identify } from "./bridge/access";
 import { Change, recordChange } from "./bridge/changes";
+import { serveExport } from "./bridge/export";
 import { allowedActions, registerPage } from "./bridge/pages";
 import { ACTIONS, Page } from "./page";
 import { Refusal } from "./refusal";
@@ -23,8 +24,16 @@ const CONFLICT = 409;
 const KEYS_KEPT = 10_000;
 
 const Config = z.object({
-  /** The key of each application that runs beside the DMS, by its name. A key opens no session: it lets the application add its pages and report its writes. */
-  apps: z.record(z.string(), z.string().min(32)),
+  /** The applications that run beside the DMS, by their name. */
+  apps: z.record(
+    z.string(),
+    z.strictObject({
+      /** Opens no session: it lets the application add its pages and report its writes. */
+      key: z.string().min(32),
+      /** Where the DMS reaches the application, to export its rows. */
+      url: z.url({ protocol: /^https?$/ }),
+    }),
+  ),
 });
 
 const Pages = z.array(
@@ -38,7 +47,7 @@ const Access = z.object({
 
 const Changes = z.array(z.object({ key: z.uuid(), change: Change }));
 
-let keys: Record<string, string> = {};
+let apps: z.infer<typeof Config>["apps"] = {};
 const owned = new Map<string, { app: string; page: Page; sent: string }>();
 const received = new Set<string>();
 
@@ -47,7 +56,7 @@ const digest = (text: string) => createHash("sha256").update(text).digest();
 /** Lets in one of the applications of the configuration, and returns its name. */
 function appOf(credential: string | undefined): string {
   const [name = "", key = ""] = credential?.split(":") ?? [];
-  const expected = Object.hasOwn(keys, name) ? keys[name] : undefined;
+  const expected = Object.hasOwn(apps, name) ? apps[name]?.key : undefined;
   if (!expected || !timingSafeEqual(digest(key), digest(expected)))
     throw new HTTPResult(FORBIDDEN, { code: "unknown_app" });
   return name;
@@ -95,6 +104,7 @@ export class NativeApi extends Controller("/dms/native") {
       const sent = JSON.stringify({ page, offered });
       if (owned.get(page.id)?.sent === sent) continue;
       await registerPage(page, offered);
+      serveExport(page, new URL(apps[app]?.url ?? "").origin);
       owned.set(page.id, { app, page, sent });
     }
     return { registered: pages.length };
@@ -140,5 +150,5 @@ export class NativeApi extends Controller("/dms/native") {
 }
 
 export function construct(config: unknown): void {
-  keys = Config.parse(config).apps;
+  ({ apps } = Config.parse(config));
 }

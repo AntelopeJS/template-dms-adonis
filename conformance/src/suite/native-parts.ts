@@ -12,7 +12,7 @@ const POSTGRES_URL =
 /** A session of the application's own, for the list it writes by hand: what the speed of the page is measured against. */
 const APPLICATION_SESSION = "bench-session";
 
-/** The 10 seconds `dms_native` keeps an access, and a little more. `DMS_KEEPS_ACCESS_FOR=10` has AdonisJS and NestJS do the same. */
+/** The 10 seconds `dms_native` keeps an access, and a little more. */
 export const KEEPS_ACCESS_MS = 10_500;
 
 async function onPostgres(database: string, statements: string[]) {

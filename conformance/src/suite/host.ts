@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseEnv } from "node:util";
-import { MongoClient } from "mongodb";
+import { type Db, MongoClient } from "mongodb";
 import { z } from "zod";
 import { PASSWORD_VARIABLE } from "../page/seed";
 import { Dashboard } from "./dashboard";
@@ -84,6 +84,8 @@ export interface RunningHost {
   /** Stops the DMS and leaves the application running, where they are two processes. */
   stopDms?(): Promise<void>;
   startDms?(): Promise<void>;
+  /** Signs everyone out as another server would: this one sees no write. */
+  signOutElsewhere(): Promise<void>;
   /** Starts the built dashboard in front of it, for a browser, and returns its address. */
   openDashboard(protocolVersion?: string): Promise<string>;
   /** Asks it to stop, and returns the steps its module went through until the process ended. */
@@ -92,14 +94,30 @@ export interface RunningHost {
   stop(): Promise<void>;
 }
 
-async function dropDatabase(name: string): Promise<void> {
+async function inDatabase(
+  name: string,
+  work: (database: Db) => Promise<void>,
+): Promise<void> {
   const client = new MongoClient(MONGODB_URL);
   try {
-    await client.db(name).dropDatabase();
+    await work(client.db(name));
   } finally {
     await client.close();
   }
 }
+
+const dropDatabase = (name: string) =>
+  inDatabase(name, async (database) => {
+    await database.dropDatabase();
+  });
+
+const signOutEveryone = (name: string) =>
+  inDatabase(name, async (database) => {
+    const tables = await database.listCollections().toArray();
+    const sessions = tables.find((table) => table.name.endsWith("__sessions"));
+    if (!sessions) throw new Error(`${name} has no sessions`);
+    await database.collection(sessions.name).deleteMany({});
+  });
 
 const secret = () => randomBytes(32).toString("hex");
 const localUrl = (port: number) => `http://127.0.0.1:${port}`;
@@ -154,6 +172,7 @@ export async function startHost(
       DMS_PORT: String(dmsPort),
       DMS_URL: localUrl(dmsPort),
       DMS_APP_KEY: secret(),
+      DMS_APP_URL: localUrl(port),
     }),
     ...(plant && !isPlanted && { [PLANT_VARIABLE]: JSON.stringify(plant) }),
   };
@@ -194,7 +213,7 @@ export async function startHost(
       localUrl(port),
       password,
       env.DMS_CLIENT_BASE_URL,
-      isBeside || process.env.DMS_KEEPS_ACCESS_FOR ? KEEPS_ACCESS_MS : 0,
+      isBeside ? KEEPS_ACCESS_MS : 0,
     ),
     outside: { inbox, stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET },
     packages,
@@ -208,6 +227,7 @@ export async function startHost(
         await dms.untilServing(`${localUrl(dmsPort)}/dms/protocol`);
       },
     }),
+    signOutElsewhere: () => signOutEveryone(database),
     async openDashboard(protocolVersion) {
       const onPort = protocolVersion ? await freePort() : dashboardPort;
       const front = new ServerProcess(

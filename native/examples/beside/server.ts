@@ -6,13 +6,18 @@ import { startModules } from "module-host";
 
 /** The DMS on its own, beside an application written in another language. */
 async function main(): Promise<void> {
-  const { DMS_PORT, DMS_APP_KEY = "", DMS_CLIENT_BASE_URL = "" } = process.env;
+  const {
+    DMS_PORT,
+    DMS_APP_KEY = "",
+    DMS_APP_URL = "",
+    DMS_CLIENT_BASE_URL = "",
+  } = process.env;
   const dms = await startModules({
     modules: {
-      ...conformanceModules({ pages: false }),
+      ...conformanceModules({ pages: false, applicationUrl: DMS_APP_URL }),
       "dms-native": {
         path: path.join(__dirname, "../../.."),
-        config: { apps: { fleet: DMS_APP_KEY } },
+        config: { apps: { fleet: { key: DMS_APP_KEY, url: DMS_APP_URL } } },
       },
     },
     cors: { allowedOrigins: [DMS_CLIENT_BASE_URL] },

@@ -29,6 +29,7 @@ vehicles = Page(
         url="/api/fleet/vehicles",
         title="name",
         searchPlaceholder="Search a vehicle or a plate",
+        export=True,
         history=["name", "plate", "kilometres", "status"],
         columns={
             "name": Text(label="Vehicle", max=60, required=True, search=True, sort=True),

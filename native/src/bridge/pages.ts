@@ -25,24 +25,31 @@ import { ACTIONS, type Action, type Column, type Page } from "../page";
 export const TABLE_KEY = "table";
 
 /** What the DMS calls each action, in its permission ids and in the roles editor. */
-const PERMISSIONS: Record<Action, { id: string; title: string; icon: string }> =
-  {
-    list: { id: "list", title: "$dms.table.action_list", icon: "i-ph-list" },
-    get: { id: "view", title: "$dms.table.action_view", icon: "i-ph-eye" },
-    create: { id: "add", title: "$dms.table.action_add", icon: "i-ph-plus" },
-    update: {
-      id: "edit",
-      title: "$dms.table.action_edit",
-      icon: "i-ph-pencil",
-    },
-    delete: {
-      id: "delete",
-      title: "$dms.table.action_delete",
-      icon: "i-ph-trash",
-    },
-  };
+const PERMISSIONS: Record<
+  Action | "export",
+  { id: string; title: string; icon: string }
+> = {
+  list: { id: "list", title: "$dms.table.action_list", icon: "i-ph-list" },
+  get: { id: "view", title: "$dms.table.action_view", icon: "i-ph-eye" },
+  create: { id: "add", title: "$dms.table.action_add", icon: "i-ph-plus" },
+  update: {
+    id: "edit",
+    title: "$dms.table.action_edit",
+    icon: "i-ph-pencil",
+  },
+  delete: {
+    id: "delete",
+    title: "$dms.table.action_delete",
+    icon: "i-ph-trash",
+  },
+  export: {
+    id: "export",
+    title: "$dms.table.action_export",
+    icon: "i-ph-export",
+  },
+};
 
-export const permissionIdOf = ({ id }: Page, action: Action) =>
+export const permissionIdOf = ({ id }: Page, action: Action | "export") =>
   `${id}.${TABLE_KEY}.${PERMISSIONS[action].id}`;
 
 export async function allowedActions(
@@ -146,8 +153,12 @@ async function tableOf(page: Page, offered: readonly Action[]) {
       const held = await allowedActions(page, permissions);
       const can = (action: Action) =>
         offered.includes(action) && held.includes(action);
+      const isExported =
+        page.table.export &&
+        (await HasPermission(permissions, permissionIdOf(page, "export")));
       return {
         ...served,
+        enableTableExport: isExported,
         rowActions: {
           add: can("create"),
           duplicate: can("create"),
@@ -163,7 +174,10 @@ async function tableOf(page: Page, offered: readonly Action[]) {
         },
       };
     });
-  for (const action of offered) {
+  const permissions = page.table.export
+    ? [...offered, "export" as const]
+    : offered;
+  for (const action of permissions) {
     const { id, title, icon } = PERMISSIONS[action];
     builder.action(id, { title, icon });
   }

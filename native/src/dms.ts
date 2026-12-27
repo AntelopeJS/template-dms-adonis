@@ -11,6 +11,7 @@ import {
   originOf,
 } from "./bridge/access";
 import { type Change, recordChange } from "./bridge/changes";
+import { serveExport } from "./bridge/export";
 import { permissionIdOf, registerPage } from "./bridge/pages";
 import {
   type Action,
@@ -159,9 +160,10 @@ export function changed(page: Page, row: RowChange): void {
 
 export interface PagesOptions {
   /**
-   * How many seconds the application may keep what the DMS said of a member.
-   * 0, the default, asks on each request. More is faster, and lets a member who
-   * signed out or lost a permission act that much longer.
+   * How many seconds the application may keep what the DMS said of a member, 10
+   * by default. A sign-out or a lost permission counts at once on the server it
+   * goes through, and that much later on the others. 0 asks on each request, at
+   * a quarter of the speed or less.
    */
   keepsAccessFor?: number;
 }
@@ -170,10 +172,12 @@ export interface PagesOptions {
 export async function openPages(
   pages: Page[],
   routes: DeclaredRoute[],
-  { keepsAccessFor = 0 }: PagesOptions = {},
+  { keepsAccessFor = 10 }: PagesOptions = {},
 ): Promise<void> {
   keepAccessFor(keepsAccessFor);
   const offered = pages.map((page) => offeredActions(page, routes));
-  for (const [index, page] of pages.entries())
+  for (const [index, page] of pages.entries()) {
     await registerPage(page, offered[index]);
+    serveExport(page);
+  }
 }

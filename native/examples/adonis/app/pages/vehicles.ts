@@ -11,6 +11,7 @@ export const vehicles = definePage({
     url: "/api/fleet/vehicles",
     title: "name",
     searchPlaceholder: "Search a vehicle or a plate",
+    export: true,
     history: ["name", "plate", "kilometres", "status"],
     columns: {
       name: {

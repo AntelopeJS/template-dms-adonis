@@ -85,9 +85,7 @@ class OwnController {
         ),
       },
     }),
-    DmsPagesModule.forRoot([vehicles], {
-      keepsAccessFor: Number(process.env.DMS_KEEPS_ACCESS_FOR ?? 0),
-    }),
+    DmsPagesModule.forRoot([vehicles]),
   ],
   controllers: [VehiclesController, OwnController],
 })

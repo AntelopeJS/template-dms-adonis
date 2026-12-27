@@ -60,6 +60,8 @@ const Table = z.strictObject({
   history: z.array(z.string()).default([]),
   /** Every workspace sees the same rows. Without it, a member sees the rows of their own. */
   shared: z.boolean().default(false),
+  /** Members who hold the permission may download the rows as a file. */
+  export: z.boolean().default(false),
   searchPlaceholder: z.string().optional(),
   pageSize: z.number().default(10),
 });

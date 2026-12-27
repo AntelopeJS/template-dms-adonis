@@ -60,6 +60,7 @@ class Table(Strict):
     id: str = "id"
     history: list[str] = []
     shared: bool = False
+    export: bool = False
     searchPlaceholder: str | None = None
     pageSize: int = 10
 

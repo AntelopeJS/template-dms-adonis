@@ -4,6 +4,10 @@ import {
   IsHTTPResult,
   type RequestContext,
 } from "@antelopejs/interface-api";
+import {
+  WriteObservers,
+  type WriteEvent,
+} from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { authenticateRequestUser } from "@antelopejs/interface-dms/auth";
 import { getClientIp } from "@antelopejs/interface-dms/client-ip";
@@ -55,13 +59,34 @@ const MOST_ACCESS_KEPT = 10_000;
 const kept = new Map<string, { until: number; access: Promise<Access> }>();
 let keptFor = 0;
 
+/** The tables an access is read from. */
+const ACCESS_TABLES = new Set([
+  "users",
+  "sessions",
+  "agent_connections",
+  "tenants",
+  "tenant_members",
+  "roles",
+]);
+/** The DMS writes when a member or their agent was last seen, which changes nothing they may do. */
+const LAST_SEEN = new Set(["lastActiveAt", "lastUsedAt", "updatedAt"]);
+
+function forgetWritten({ table, fields = [] }: WriteEvent): void {
+  const isLastSeen =
+    fields.length > 0 && fields.every((field) => LAST_SEEN.has(field));
+  if (ACCESS_TABLES.has(table) && !isLastSeen) kept.clear();
+}
+
 /**
  * Keeps what the DMS said of a credential for `seconds`, instead of reading the
- * session, the member and the roles again on each request. A member who signs
- * out or loses a permission may act that much longer.
+ * session, the member and the roles again on each request. A write to one of
+ * them in this process forgets it at once. A member who signs out, or loses a
+ * permission, through another server may act that much longer on this one.
  */
 export function keepAccessFor(seconds: number): void {
   keptFor = seconds * 1000;
+  WriteObservers.unregister(forgetWritten);
+  if (keptFor > 0) WriteObservers.register(forgetWritten);
 }
 
 /** The member a request is signed in as, as the DMS says now or said at most `keepAccessFor` ago. A refusal is never kept. */

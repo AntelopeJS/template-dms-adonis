@@ -18,6 +18,8 @@ import {
   REFUSED_STARTS,
 } from "./native-plants";
 
+/** The DMS writes when a member was last seen after it let them in. */
+const LAST_SEEN_IS_WRITTEN_MS = 500;
 const ALL_CHECKS = [...DASHBOARD_CHECKS, ...PAGE_CHECKS, ...NATIVE_CHECKS];
 
 void describe("the same page, written in each framework", () => {
@@ -61,7 +63,7 @@ async function failingChecks(host: RunningHost, checks: Check[]) {
 
 void describe("a bug planted in the SDK fails the suite", () => {
   for (const { bug, edits, caughtBy } of NATIVE_PLANTS)
-    for (const name of NATIVE_HOSTS)
+    for (const name of NATIVE_HOSTS.filter((host) => edits[host]))
       void it(`${bug}, on ${name}`, async () => {
         const host = await startHost(name, edits[name]);
         try {
@@ -95,6 +97,25 @@ void describe("a query that forgets the workspace", () => {
           assert.equal(write.status, 404, method);
         }
         assert.deepEqual(await firstVehicle(dashboard), row);
+      } finally {
+        await host.stop();
+      }
+    });
+});
+
+void describe("a member signed out through another server", () => {
+  for (const name of NATIVE_HOSTS)
+    void it(`works on ${name} until the access it kept is too old, and no longer`, async () => {
+      const host = await startHost(name);
+      try {
+        const list = async () =>
+          (await host.dashboard.as("viewer", `${TABLE_API}/list`)).status;
+        assert.equal(await list(), 200);
+        await sleep(LAST_SEEN_IS_WRITTEN_MS);
+        await host.signOutElsewhere();
+        assert.equal(await list(), 200);
+        await sleep(KEEPS_ACCESS_MS);
+        assert.equal(await list(), 401);
       } finally {
         await host.stop();
       }

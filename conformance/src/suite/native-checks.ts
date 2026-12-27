@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
-import { NORTH } from "../page/seed";
+import { DEMO_ACCOUNTS, NORTH } from "../page/seed";
 import { type Check, firstVehicle } from "./checks";
-import { type Dashboard, TABLE_API, Tokens } from "./dashboard";
+import { type Dashboard, PAGE_SLUG, TABLE_API, Tokens } from "./dashboard";
 
 const HISTORY_TIMEOUT_MS = 5000;
+const EXPORT_TIMEOUT_MS = 8000;
+/** More than the 200 rows a list answers at a time. */
+const MANY_ROWS = 205;
 /** An undone write that was reported by mistake may arrive last. */
 const LATE_REPORT_MS = 300;
 const NOBODY_ID = "00000000-0000-4000-8000-000000000000";
@@ -105,6 +108,74 @@ class Tab {
   }
 }
 
+/** Exports the table as the dashboard does, and returns the lines of the file, or the status of a refusal. */
+async function exportTable(
+  dashboard: Dashboard,
+  token: string,
+  query = "",
+): Promise<string[] | number> {
+  const address = `${TABLE_API}/export`;
+  const start = await dashboard.call(`${address}/start?${query}`, { token });
+  if (start.status >= 300) return start.status;
+  const { jobId } = z.object({ jobId: z.string() }).parse(start.body);
+  const deadline = Date.now() + EXPORT_TIMEOUT_MS;
+  for (;;) {
+    const { body } = await dashboard.call(`${address}/status/${jobId}`, {
+      token,
+    });
+    const { status, error } = z
+      .object({ status: z.string(), error: z.string().optional() })
+      .parse(body);
+    if (status === "completed") break;
+    assert.ok(status !== "failed" && Date.now() < deadline, error ?? status);
+    await sleep(50);
+  }
+  const stranger = await dashboard.as("outsider", `${address}/status/${jobId}`);
+  assert.equal(stranger.status, 403);
+  const file = await dashboard.call(`${address}/download/${jobId}`, { token });
+  assert.equal(file.status, 200);
+  return String(file.body).replace("\uFEFF", "").trim().split(/\r?\n/);
+}
+
+const Claims = z.object({ tenantId: z.string(), sessionId: z.string() });
+const ToolAnswer = z.object({
+  result: z.object({ content: z.array(z.object({ text: z.string() })) }),
+});
+
+/** Calls a tool of the DMS as the AI agent of the member `token` belongs to, and returns what it reads. */
+async function askAsAgent(
+  dashboard: Dashboard,
+  who: keyof typeof DEMO_ACCOUNTS,
+  token: string,
+  calls: [name: string, input: object][],
+): Promise<unknown[]> {
+  const claims = Buffer.from(token.split(".")[1] ?? "", "base64url");
+  const session = Claims.parse(JSON.parse(claims.toString()));
+  const issued = await dashboard.call("/probe/agent", {
+    method: "POST",
+    body: { ...session, userId: DEMO_ACCOUNTS[who].email },
+  });
+  const agent = z.object({ token: z.string() }).parse(issued.body).token;
+  const answers: unknown[] = [];
+  for (const [index, [name, input]] of calls.entries()) {
+    const answer = await dashboard.call("/dms/mcp", {
+      method: "POST",
+      token: agent,
+      headers: { accept: "application/json, text/event-stream" },
+      body: {
+        jsonrpc: "2.0",
+        id: index + 1,
+        method: "tools/call",
+        params: { name, arguments: input },
+      },
+    });
+    assert.equal(answer.status, 200, JSON.stringify(answer.body));
+    const [content] = ToolAnswer.parse(answer.body).result.content;
+    answers.push(JSON.parse(content?.text ?? "null"));
+  }
+  return answers;
+}
+
 /** What a page does beyond `DASHBOARD_CHECKS`, whoever wrote it: AntelopeJS passes them too. */
 export const PAGE_CHECKS: Check[] = [
   {
@@ -171,6 +242,32 @@ export const PAGE_CHECKS: Check[] = [
     },
   },
   {
+    name: "refuses a member at once when their role no longer grants the page",
+    async run(dashboard) {
+      const { role: name } = DEMO_ACCOUNTS.viewer;
+      const grant = async (permissions: string[]) => {
+        const { body } = await dashboard.call("/probe/role/default", {
+          method: "PUT",
+          body: { name, permissions },
+        });
+        return z.object({ permissions: z.array(z.string()) }).parse(body)
+          .permissions;
+      };
+      const list = async () =>
+        (await dashboard.as("viewer", `${TABLE_API}/list`)).status;
+      assert.equal(await list(), 200);
+      const granted = await grant([]);
+      try {
+        await sleep(dashboard.keepsAccessMs);
+        assert.equal(await list(), 403);
+      } finally {
+        await grant(granted);
+        await sleep(dashboard.keepsAccessMs);
+      }
+      assert.equal(await list(), 200);
+    },
+  },
+  {
     name: "answers 404 for a row that is not there, whatever its id looks like",
     async run(dashboard) {
       for (const id of [NOBODY_ID, "nothing", "'"]) {
@@ -234,6 +331,97 @@ export const NATIVE_CHECKS: Check[] = [
       assert.deepEqual([read.status, write.status], [404, 404]);
       assert.notEqual(removed.status, 403);
       assert.deepEqual(await firstVehicle(dashboard), other);
+    },
+  },
+  {
+    name: "exports the rows the member searched for, and only for who may export",
+    async run(dashboard) {
+      const { access_token: owner } = await dashboard.signIn("owner");
+      const file = await exportTable(
+        dashboard,
+        owner,
+        "search=van&sortKey=name&sortDirection=desc",
+      );
+      const { results } = await dashboard.vehicles(
+        "search=van&sortKey=name&sortDirection=desc",
+      );
+      const rows = results.map(({ name, plate, kilometres, status }) =>
+        [name, plate, kilometres, status].join(","),
+      );
+      assert.equal(rows.length, 2);
+      assert.deepEqual(file, ["name,plate,kilometres,status", ...rows]);
+      const { access_token: editor } = await dashboard.signIn("editor");
+      assert.equal(await exportTable(dashboard, editor), 403);
+      assert.equal(await exportTable(dashboard, "nothing"), 401);
+    },
+  },
+  {
+    name: "exports every row of the member's workspace, past the first page",
+    async run(dashboard) {
+      const token = await signInNorth(dashboard);
+      const ids: string[] = [];
+      for (let row = 0; row < MANY_ROWS; row++) {
+        const { body } = await dashboard.call(`${TABLE_API}/new`, {
+          method: "POST",
+          token,
+          body: { ...NEW_VEHICLE, name: `Many ${row}` },
+        });
+        ids.push(z.object({ id: z.string() }).parse(body).id);
+      }
+      try {
+        const file = await exportTable(dashboard, token);
+        assert.ok(Array.isArray(file));
+        const names = file.slice(1).map((line) => line.split(",")[0]);
+        assert.equal(new Set(names).size, MANY_ROWS + 1);
+        assert.equal(names.length, MANY_ROWS + 1);
+        assert.ok(names.includes("Van 40"));
+      } finally {
+        const query = ids.map((id) => `id=${id}`).join("&");
+        await dashboard.call(`${TABLE_API}/delete?${query}`, {
+          method: "DELETE",
+          token,
+        });
+      }
+    },
+  },
+  {
+    name: "lets the AI agent of a member read, filter and compute on their rows alone",
+    async run(dashboard) {
+      const table = { page: PAGE_SLUG, table: "table" };
+      const filters = [{ field: "status", mode: "is", value: "available" }];
+      const { access_token: token } = await dashboard.signIn("owner");
+      const [pages, read, , sum] = await askAsAgent(dashboard, "owner", token, [
+        ["data_list_pages", {}],
+        ["data_read_rows", { ...table, filters, sortField: "name" }],
+        ["data_load", { ...table, name: "cars" }],
+        [
+          "data_compute",
+          { code: "return cars.reduce((sum, car) => sum + car.kilometres, 0)" },
+        ],
+      ]);
+      const { results } = await dashboard.vehicles();
+      const Rows = z.object({ rows: z.array(z.object({ name: z.string() })) });
+      assert.match(JSON.stringify(pages), /"path":"\/fleet\/vehicles"/);
+      assert.deepEqual(
+        Rows.parse(read).rows.map(({ name }) => name),
+        results
+          .filter(({ status }) => status === "available")
+          .map(({ name }) => name),
+      );
+      assert.deepEqual(sum, {
+        result: results.reduce(
+          (total, { kilometres }) => total + kilometres,
+          0,
+        ),
+      });
+      const north = await signInNorth(dashboard);
+      const [far] = await askAsAgent(dashboard, "owner", north, [
+        ["data_read_rows", table],
+      ]);
+      assert.deepEqual(
+        Rows.parse(far).rows.map(({ name }) => name),
+        ["Van 40"],
+      );
     },
   },
   {

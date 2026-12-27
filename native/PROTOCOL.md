@@ -41,9 +41,21 @@ The browser reaches these addresses under the `url` of the table. No request goe
 4. It runs the route of the application.
 5. After the transaction commits, it reports each row written: who, what, before and after.
 
-In JavaScript, step 2 reads the session, the member and the roles on each request. With `keepsAccessFor: 10`, the application keeps the answer for 10 seconds, as a Python application always does. The page then runs as fast as a route written by hand, and a member who signs out, or loses a permission, may act for 10 more seconds.
+The application keeps the answer of step 2 for 10 seconds. In JavaScript, a sign-out or a lost permission that goes through the same server counts at once: a write to the sessions, agent connections, users, workspaces, members or roles clears what was kept. Through another server, it counts within 10 seconds. `keepsAccessFor` changes the duration, and `keepsAccessFor: 0` reads the session, the member and the roles on each request.
 
 The helper of each ORM adds the workspace to every query. It also refuses to save a row of another workspace, when a query forgot it.
+
+## Export
+
+A table with `export: true` has the export of the dashboard, for the members who hold `list` and `export`. The application writes no route for it. The DMS serves `<url>/export/start`, `<url>/export/status/:job` and `<url>/export/download/:job`.
+
+To fill the file, the DMS calls `GET <url>/list` with the credential of the member, 200 rows at a time. The file therefore has the rows of their workspace, with the search and the filters of the page. An export fails when `list` answers anything but a success.
+
+## Reading by an AI agent
+
+The data tools of the DMS read these pages as they read the others, and need no code in the application. They call `GET <url>/list` as the member who owns the agent, so an agent sees what this member sees.
+
+The DMS sends these calls to `mcp.backendUrl`, and accepts only an address of the same machine there. An agent cannot read an application that runs on another machine.
 
 ## The application refuses to start
 
@@ -51,7 +63,13 @@ It stops with a message when a route under the address of a table has no check, 
 
 ## The calls of an application beside the DMS
 
-Each carries `x-dms-app: <name>:<key>`. The DMS has the key of each application in its configuration. The key opens no member's session.
+The configuration of the DMS has, for each application, its name, its key and the address the DMS reaches it at:
+
+```ts
+apps: { fleet: { key: process.env.DMS_APP_KEY, url: "http://127.0.0.1:8000" } }
+```
+
+Each call carries `x-dms-app: <name>:<key>`. The key opens no member's session. The key has 32 characters or more.
 
 | Call                       | Body                              | Answer                                                               |
 | -------------------------- | --------------------------------- | -------------------------------------------------------------------- |
@@ -69,4 +87,4 @@ When the DMS does not answer:
 - A write succeeds. Its report waits in memory and is sent again each second.
 - A report is lost when the application stops before it is sent, or when more than 10,000 wait.
 
-The application passes every address it has no route for to the DMS, so the dashboard needs one address only. It never passes `/dms/native`.
+The application passes every address it has no route for to the DMS, the export included, so the dashboard needs one address only. It never passes `/dms/native`.
