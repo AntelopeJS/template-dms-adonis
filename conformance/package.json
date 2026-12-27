@@ -1,0 +1,59 @@
+{
+  "name": "dms-conformance",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./modules": "./dist/modules.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepare": "antelopejs-tsc",
+    "build": "rimraf dist && antelopejs-tsc",
+    "typecheck": "antelopejs-tsc --noEmit",
+    "lint": "oxlint --type-aware --max-warnings=0",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "knip": "knip --workspace . --dependencies",
+    "test": "pnpm run build && node --test \"dist/**/*.test.js\"",
+    "test:browser": "pnpm run build && cross-env NODE_ENV=production ajs dms build && node --test \"dist/**/*.browser.js\""
+  },
+  "dependencies": {
+    "@antelopejs/interface-api": "~0.4.0",
+    "@antelopejs/interface-core": "~0.5.4",
+    "@antelopejs/interface-data-api": "~0.9.0",
+    "@antelopejs/interface-database": "~0.4.6",
+    "@antelopejs/interface-database-decorators": "~0.6.0",
+    "@antelopejs/interface-dms": "~0.23.0",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@antelopejs/api": "~1.10.0",
+    "@antelopejs/auth-jwt": "~1.3.1",
+    "@antelopejs/core": "~1.27.1",
+    "@antelopejs/dms": "~0.33.0",
+    "@antelopejs/dms-frontend": "~0.15.0",
+    "@antelopejs/event-store-database": "~0.1.0",
+    "@antelopejs/file-storage-local": "~0.3.1",
+    "@antelopejs/mongodb": "~1.10.0",
+    "@antelopejs/nodemailer": "~0.1.0",
+    "@antelopejs/tooling-configs": "~0.13.0",
+    "@types/node": "^24.19.5",
+    "cross-env": "^10.1.0",
+    "knip": "^6.46.1",
+    "module-host": "workspace:*",
+    "mongodb": "^7.10.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "playwright-core": "^1.66.1",
+    "rimraf": "^6.1.4",
+    "typescript": "^6.0.3"
+  },
+  "antelopeJs": {
+    "baseUrl": "dist"
+  },
+  "dmsFrontend": "dist/frontend-module.js"
+}

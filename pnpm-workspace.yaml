@@ -1,6 +1,8 @@
 packages:
   - demo
   - demo/frontend-vue
+  - host
+  - conformance
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@antelopejs/*'
