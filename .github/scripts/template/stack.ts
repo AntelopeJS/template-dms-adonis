@@ -174,6 +174,11 @@ export function copyProject(): Project {
   }
 }
 
+/** Runs the README's `pnpm install` in a copy, with the types of the demo's frontend the shared scaffold leaves out. */
+export async function installAsUser(project: string): Promise<void> {
+  await mustRun('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], { cwd: project })
+}
+
 export interface Mongo {
   name: string
   port: number

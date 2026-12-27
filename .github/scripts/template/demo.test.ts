@@ -9,6 +9,7 @@ import {
   DEFAULT_DATABASE,
   DEMO_FRONTEND_MODULE,
   getJson,
+  installAsUser,
   isRecord,
   isString,
   mongosh,
@@ -143,6 +144,7 @@ await test('demo-sync', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   const cwd = project.dir
+  await installAsUser(cwd)
   await mustRun('git', ['init', '-q'], { cwd })
   await mustRun('git', ['add', '-A'], { cwd })
   await mustRun(

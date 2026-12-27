@@ -63,7 +63,9 @@ async function copyWorkingTree(target: string): Promise<void> {
  * Scaffolds the project once for every test file, the way a user does: `ajs project init
  * --template` from an offline interfaces manifest listing the working tree, then `pnpm install
  * --frozen-lockfile`. `ajs` runs with a HOME of its own, so the user's `ajs` configuration is
- * left alone, and with the caller's pnpm store, which the later installs of the tests share.
+ * left alone, and with the caller's pnpm store, which the later installs of the tests share. Both
+ * installs run as on GitHub Actions, where `demo/prepare-types.mts` writes no real types: a test
+ * that reads them runs `installAsUser` in its copy.
  */
 export async function globalSetup(): Promise<void> {
   const folder = mkdtempSync(
@@ -95,7 +97,8 @@ export async function globalSetup(): Promise<void> {
   const home = join(folder, 'home')
   mkdirSync(home)
   const store = await mustRun('pnpm', ['store', 'path'], { cwd: REPOSITORY })
-  const env = { HOME: home, npm_config_store_dir: store.stdout.trim() }
+  const onActions = { GITHUB_ACTIONS: 'true' }
+  const env = { ...onActions, HOME: home, npm_config_store_dir: store.stdout.trim() }
   await mustRun('node', [AJS, 'config', 'set', 'git', manifestUrl], { cwd: folder, env })
   await mustRun(
     'node',
@@ -108,6 +111,7 @@ export async function globalSetup(): Promise<void> {
   )
   await mustRun('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], {
     cwd: join(folder, 'scaffold'),
+    env: onActions,
     timeoutMs: 600_000,
   })
 }

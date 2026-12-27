@@ -5,10 +5,10 @@
   "license": "Apache-2.0",
   "main": "dist/index.js",
   "scripts": {
-    "prepare": "antelopejs-tsc && ajs dms prepare-types -q --out frontend-vue/.dms-types",
+    "prepare": "antelopejs-tsc && node prepare-types.mts",
     "build": "rimraf dist && antelopejs-tsc",
     "typecheck": "antelopejs-tsc --noEmit && tsc --noEmit -p ./tsconfig.config.json",
-    "lint": "oxlint --type-aware --max-warnings=0 && pnpm --dir frontend-vue lint",
+    "lint": "pnpm --dir frontend-vue lint && oxlint --type-aware --max-warnings=0",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "knip": "knip --workspace . --dependencies",
