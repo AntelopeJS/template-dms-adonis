@@ -11,7 +11,8 @@
     "lint:fix": "pnpm -s run types && eslint . --fix",
     "test": "vitest run",
     "typecheck": "pnpm -s run types && tsc --noEmit",
-    "types": "pnpm --dir .. exec ajs dms prepare-types -q --out frontend-vue/.dms-types"
+    "types": "pnpm --dir .. exec ajs dms prepare-types -q --out frontend-vue/.dms-types",
+    "pretest": "node -e \"process.exit(fs.existsSync('.dms-types/tsconfig.json') ? 0 : 1)\" || pnpm -s run types"
   },
   "dependencies": {
     "entities": "^9.0.0",
