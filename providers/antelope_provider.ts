@@ -99,7 +99,7 @@ export default class AntelopeProvider {
         },
         '@antelopejs/file-storage-local': {
           config: {
-            storagePath: '.antelope/file-storage',
+            storagePath: env.get('FILE_STORAGE_PATH'),
             baseUrl: env.get('DMS_API_BASE_URL'),
             defaultVisibility: 'private',
             stagingExpiration: 24 * 60 * 60,

@@ -25,6 +25,7 @@ function productionLog(variables: NodeJS.ProcessEnv) {
       DMS_JWT_SECRET: ownSecret(),
       DMS_HTML_RENDER_SECRET: ownSecret(),
       DMS_BOOTSTRAP_SECRET: ownSecret(),
+      FILE_STORAGE_PATH: app.makePath('.antelope/file-storage'),
       MONGODB_URL: NO_MONGODB,
       ETHEREAL_API: NO_ETHEREAL_API,
       ...variables,
