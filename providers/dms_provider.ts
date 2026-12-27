@@ -30,7 +30,12 @@ export default class DmsProvider {
 
   constructor(protected app: ApplicationService) {}
 
+  /**
+   * Starts the DMS with the server, the tests and the REPL. An Ace command, such as
+   * `node ace list:routes`, runs without it: one that calls the DMS starts the modules itself.
+   */
   async start() {
+    if (this.app.getEnvironment() === 'console') return
     const logger = await this.app.container.make('logger')
     if (this.app.inProduction && !env.get('SMTP_HOST')) {
       logger.warn(

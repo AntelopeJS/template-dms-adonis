@@ -50,7 +50,7 @@ const dmsConfig = {
       config: {
         url: env.get('MONGODB_URL'),
         database: env.get('MONGODB_DATABASE'),
-        ...(!app.inProduction && { options: { serverSelectionTimeoutMS: 2000 } }),
+        ...(!app.inProduction && { options: { serverSelectionTimeoutMS: 10_000 } }),
       },
     },
     '@antelopejs/event-store-database': {},

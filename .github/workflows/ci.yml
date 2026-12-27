@@ -30,7 +30,7 @@ jobs:
       # connects to MongoDB while constructing its modules.
       services-compose-file: .github/compose.yml
       # Windows runners skip the compose services but ship MongoDB 7 as a
-      # disabled service, the major version of the compose image.
+      # disabled service.
       setup-commands: |
         if [ "$RUNNER_OS" = Windows ]; then
           powershell -NoProfile -Command 'Set-Service MongoDB -StartupType Manual; Start-Service MongoDB'
