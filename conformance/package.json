@@ -48,8 +48,13 @@
     "@antelopejs/mongodb": "~1.10.0",
     "@antelopejs/nodemailer": "~0.1.0",
     "@antelopejs/tooling-configs": "~0.13.0",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
     "cross-env": "^10.1.0",
+    "express": "^5.3.0",
     "knip": "^6.46.1",
     "module-host": "workspace:*",
     "mongodb": "^7.10.1",
@@ -58,6 +63,7 @@
     "oxlint-tsgolint": "^7.0.2007",
     "playwright-core": "^1.66.1",
     "rimraf": "^6.1.4",
+    "rxjs": "^7.8.2",
     "typescript": "^6.0.3"
   },
   "antelopeJs": {

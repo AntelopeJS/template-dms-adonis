@@ -4,7 +4,13 @@ import { type Browser, chromium, type Page } from "playwright-core";
 import type { DEMO_ACCOUNTS } from "../page/seed";
 import { PAGE_SLUG } from "./dashboard";
 import { showEveryRoute } from "./every-route";
-import { type HostName, HOSTS, type RunningHost, startHost } from "./host";
+import {
+  FRAMEWORKS,
+  type HostName,
+  HOSTS,
+  type RunningHost,
+  startHost,
+} from "./host";
 import { Visitor } from "./visitor";
 
 /** The browser to drive. Playwright's own is used when it is not set. */
@@ -68,9 +74,11 @@ void describe("the dashboard in a browser", () => {
     await Promise.all([...sites.values()].map(({ host }) => host.stop()));
   });
 
-  void it("shows the owner every page the same on both hosts", async (test) => {
+  void it("shows the owner every page the same on every host", async (test) => {
     const antelope = await visit(test, "antelope", "owner");
-    const adonis = await visit(test, "adonis", "owner");
+    const owners = await Promise.all(
+      FRAMEWORKS.map((name) => visit(test, name, "owner")),
+    );
     const [menu, ...others] = await Promise.all(
       HOSTS.map((name) => siteOf(name).host.dashboard.siteLayout("owner")),
     );
@@ -84,8 +92,9 @@ void describe("the dashboard in a browser", () => {
         };
         const expected = await open(antelope);
         for (const error of expected.errors)
-          page.diagnostic(`on both hosts: ${error}`);
-        assert.deepEqual(await open(adonis), expected);
+          page.diagnostic(`on AntelopeJS: ${error}`);
+        for (const [index, owner] of owners.entries())
+          assert.deepEqual(await open(owner), expected, FRAMEWORKS[index]);
       });
   });
 

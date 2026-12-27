@@ -1,4 +1,4 @@
-import { type HostName, HOSTS } from "./host";
+import { FRAMEWORKS, type HostName, HOSTS } from "./host";
 import type { PlantedEdit } from "./loader";
 import { DECODES_PARAMETERS, GUARDS_CLASS } from "./request-checks";
 
@@ -10,14 +10,18 @@ interface Plant {
   caughtBy: string[];
 }
 
-/** Both hosts run this file, so both get the bug. */
-const onBothHosts = (edit: PlantedEdit): Plant["edits"] =>
+/** Every host runs this file, so each gets the bug. */
+const onEveryHost = (edit: PlantedEdit): Plant["edits"] =>
   HOSTS.map((name) => [name, edit]);
+
+/** `module-host` runs this file, so each framework gets the bug. */
+const onFrameworks = (edit: PlantedEdit): Plant["edits"] =>
+  FRAMEWORKS.map((name) => [name, edit]);
 
 export const PLANTS: Plant[] = [
   {
     bug: "a signed-out session keeps working",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/dms/dist/implementations/dms-auth/token-session.js",
       find: "if (session?._id !== sessionId || session.userId !== String(user._id))",
       replace: "if (false)",
@@ -28,7 +32,7 @@ export const PLANTS: Plant[] = [
   },
   {
     bug: "the table's routes skip the permission",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/interface-dms/dist/base/table-view/internal/auth.js",
       find: "if (!(await (0, permissions_1.HasAnyPermission)(permissions, required)))",
       replace: "if (false)",
@@ -40,7 +44,7 @@ export const PLANTS: Plant[] = [
   },
   {
     bug: "the menu names pages the member may not open",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/dms/dist/implementations/dms/page/payloads.js",
       find: ": { ...(0, access_1.redactPresentation)(info), hasAccess }",
       replace: ": { ...info, hasAccess }",
@@ -51,7 +55,7 @@ export const PLANTS: Plant[] = [
   },
   {
     bug: "the table ignores the search",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/dms/dist/implementations/dms-base/search-route.js",
       find: "if (searchValue.length >= exports.MIN_SEARCH_LENGTH)",
       replace: "if (false)",
@@ -60,7 +64,7 @@ export const PLANTS: Plant[] = [
   },
   {
     bug: "the page accepts a negative mileage",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/conformance/dist/page/controller.js",
       find: "NumberType({ min: 0 })",
       replace: "NumberType({})",
@@ -71,7 +75,7 @@ export const PLANTS: Plant[] = [
   },
   {
     bug: "the server lets every protocol version in",
-    edits: onBothHosts({
+    edits: onEveryHost({
       file: "/conformance/dist/protocol/version.js",
       find: "return major !== undefined && major === majorOf(exports.PROTOCOL_VERSION);",
       replace: "return true;",
@@ -83,28 +87,22 @@ export const PLANTS: Plant[] = [
   {
     bug: "a path parameter reaches the route encoded",
     edits: [
-      [
-        "adonis",
-        {
-          file: "/host/dist/routing/route-table.js",
-          find: "return decodeURIComponent(value);",
-          replace: "return value;",
-        },
-      ],
+      ...onFrameworks({
+        file: "/host/dist/routing/route-table.js",
+        find: "return decodeURIComponent(value);",
+        replace: "return value;",
+      }),
     ],
     caughtBy: [DECODES_PARAMETERS],
   },
   {
     bug: "the guard of a class never runs",
     edits: [
-      [
-        "adonis",
-        {
-          file: "/host/dist/routing/invoke-route.js",
-          find: "Reflect.ownKeys(properties)",
-          replace: "Object.keys(properties)",
-        },
-      ],
+      ...onFrameworks({
+        file: "/host/dist/routing/invoke-route.js",
+        find: "Reflect.ownKeys(properties)",
+        replace: "Object.keys(properties)",
+      }),
       [
         "antelope",
         {
@@ -123,14 +121,11 @@ export const PLANTS: Plant[] = [
   {
     bug: "CORS answers before a module may",
     edits: [
-      [
-        "adonis",
-        {
-          file: "/host/dist/routing/http-routes.js",
-          find: "priority: interface_api_1.HandlerPriority.HIGHEST,",
-          replace: "priority: interface_api_1.HandlerPriority.HIGHEST - 2,",
-        },
-      ],
+      ...onFrameworks({
+        file: "/host/dist/routing/http-routes.js",
+        find: "priority: interface_api_1.HandlerPriority.HIGHEST,",
+        replace: "priority: interface_api_1.HandlerPriority.HIGHEST - 2,",
+      }),
       [
         "antelope",
         {
@@ -147,14 +142,11 @@ export const PLANTS: Plant[] = [
   {
     bug: "a prefix that answers does not stop the request",
     edits: [
-      [
-        "adonis",
-        {
-          file: "/host/dist/routing/http-routes.js",
-          find: 'if (await this.runAround("prefix", selected, context))\n            return;',
-          replace: 'await this.runAround("prefix", selected, context);',
-        },
-      ],
+      ...onFrameworks({
+        file: "/host/dist/routing/http-routes.js",
+        find: 'if (await this.runAround("prefix", selected, context))\n            return;',
+        replace: 'await this.runAround("prefix", selected, context);',
+      }),
       [
         "antelope",
         {

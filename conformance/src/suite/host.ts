@@ -13,7 +13,9 @@ import { Inbox } from "./inbox";
 import { PLANT_VARIABLE, type PlantedEdit } from "./loader";
 import { freePort, ServerProcess } from "./server-process";
 
-export const HOSTS = ["antelope", "adonis"] as const;
+/** The hosts that run without AntelopeJS. The suite compares each with it. */
+export const FRAMEWORKS = ["adonis", "nest"] as const;
+export const HOSTS = ["antelope", ...FRAMEWORKS] as const;
 export type HostName = (typeof HOSTS)[number];
 
 const PACKAGE = path.join(__dirname, "../..");
@@ -27,6 +29,7 @@ const COMMANDS: Record<HostName, string[]> = {
     "@poppinss/ts-exec",
     path.join(ROOT, "bin/conformance.ts"),
   ],
+  nest: [path.join(__dirname, "../hosts/nest.js")],
 };
 
 const MONGODB_URL = process.env.MONGODB_URL ?? "mongodb://localhost:27017";
