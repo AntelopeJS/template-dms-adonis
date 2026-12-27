@@ -1,13 +1,21 @@
 import { randomBytes } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { Hook, RegisterHook } from "@antelopejs/interface-dms/hooks";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import { RoleModel, TenantMemberModel } from "@antelopejs/interface-dms/db";
+import {
+  RoleModel,
+  TenantMemberModel,
+  TenantModel,
+} from "@antelopejs/interface-dms/db";
 
 /** The one password of the accounts, chosen by whoever starts the host. */
 export const PASSWORD_VARIABLE = "CONFORMANCE_PASSWORD";
 
 const TABLE = "fleet.vehicles.table";
+
+/** A second workspace, for the applications that keep the rows of each apart. */
+export const NORTH = "north";
 
 /** A permission counts only with every id above it: the category, the page, the table. */
 const READS_FLEET = [
@@ -49,6 +57,25 @@ type DemoAccount = {
   permissions?: string[];
 };
 
+async function joinWorkspace(
+  workspace: string,
+  userId: string,
+  account: DemoAccount,
+): Promise<void> {
+  const roleIds = account.role
+    ? await GetModel(RoleModel, workspace).insert({
+        name: account.role,
+        permissions: account.permissions ?? [],
+      })
+    : [];
+  await GetModel(TenantMemberModel, workspace).insert({
+    userId,
+    roleIds,
+    isTenantOwner: account.owner ?? false,
+    invitedBy: null,
+  });
+}
+
 async function seedAccount(
   account: DemoAccount,
   password: string,
@@ -74,24 +101,37 @@ async function seedAccount(
     if (!(await users.get(userId))) throw error;
     return;
   }
-  const roleIds = account.role
-    ? await GetModel(RoleModel, DEFAULT_TENANT_ID).insert({
-        name: account.role,
-        permissions: account.permissions ?? [],
-      })
-    : [];
-  await GetModel(TenantMemberModel, DEFAULT_TENANT_ID).insert({
-    userId,
-    roleIds,
-    isTenantOwner: account.owner ?? false,
-    invitedBy: null,
-  });
+  await joinWorkspace(DEFAULT_TENANT_ID, userId, account);
 }
 
 /** Writes the demo accounts a database does not hold yet; the vehicles are a fixture of their table. */
-export async function seedAccounts(): Promise<void> {
+async function seedAccounts(): Promise<void> {
   const password = process.env[PASSWORD_VARIABLE];
   if (!password) throw new Error(`${PASSWORD_VARIABLE} is not set`);
   for (const account of Object.values(DEMO_ACCOUNTS))
     await seedAccount(account, password);
+}
+
+/** The second workspace, where the owner and the editor work too. */
+async function seedNorth(): Promise<void> {
+  const tenants = GetModel(TenantModel);
+  const now = new Date();
+  const north = { _id: NORTH, name: "North", createdAt: now, updatedAt: now };
+  try {
+    await tenants.insert(north);
+  } catch (error) {
+    if (!(await tenants.get(NORTH))) throw error;
+    return;
+  }
+  const { owner, editor } = DEMO_ACCOUNTS;
+  for (const account of [owner, editor])
+    await joinWorkspace(NORTH, account.email, account);
+}
+
+export function seedOnFirstStart(hasNorth: boolean): void {
+  RegisterHook(Hook.DATABASE_INITIALIZED, async () => {
+    await seedAccounts();
+    if (hasNorth) await seedNorth();
+    return undefined;
+  });
 }

@@ -14,6 +14,7 @@ export default defineConfig({
     '.dms-frontend/**',
     'demo/**',
     'host/**',
+    'native/**',
     'conformance/**',
   ],
   rules: {

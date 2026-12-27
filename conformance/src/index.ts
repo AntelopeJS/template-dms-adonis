@@ -1,12 +1,14 @@
-import { construct as constructPages } from "./page";
 import { lifecycle, watchLifecycle } from "./probe";
+import { seedOnFirstStart } from "./page/seed";
 import "./protocol/gate";
 
 /** The module every host runs: the protocol gate, the pages and the probe routes. */
-export function construct(): void {
+export async function construct(config?: { pages: boolean }): Promise<void> {
   lifecycle.push("construct");
   watchLifecycle();
-  constructPages();
+  const hasPages = config?.pages !== false;
+  seedOnFirstStart(!hasPages);
+  if (hasPages) (await import("./page")).construct();
 }
 
 export function start(): void {

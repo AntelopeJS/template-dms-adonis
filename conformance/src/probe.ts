@@ -29,9 +29,23 @@ import {
   LoadModule,
 } from "@antelopejs/interface-core/modules";
 import { GetRuntimeInfo } from "@antelopejs/interface-core/runtime";
-import { AuthOwnerOnly } from "@antelopejs/interface-dms/auth";
+import { ListAuditEvents } from "@antelopejs/interface-dms/audit-trail";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import {
+  AuthOwnerOnly,
+  issueMemberToken,
+} from "@antelopejs/interface-dms/auth";
+import { RoleModel } from "@antelopejs/interface-dms/db";
 import type { PassThrough } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
+import { z } from "zod";
+
+const Session = z.object({
+  userId: z.string(),
+  tenantId: z.string(),
+  sessionId: z.string(),
+});
+const Role = z.object({ name: z.string(), permissions: z.array(z.string()) });
 
 /** Long enough for a shutdown to begin while the route runs. */
 const SLOW_MS = 1500;
@@ -209,6 +223,41 @@ export class Probe extends Controller("/probe") {
       provided,
       lifecycle,
     };
+  }
+
+  /** The history of a row, which the dashboard shows in the settings of the workspace. */
+  @Get("/history/:workspace/:row")
+  async history(
+    @Parameter("workspace") tenantId: string,
+    @Parameter("row") recordId: string,
+  ) {
+    return ListAuditEvents({ tenantId, recordId, limit: 20 });
+  }
+
+  /** The token an AI agent of a member calls the DMS with. */
+  @Post("/agent")
+  async agent(@JSONBody() body: unknown) {
+    const session = Session.parse(body);
+    const { token } = await issueMemberToken({
+      ...session,
+      scope: "read",
+      ttlMs: 60_000,
+    });
+    return { token };
+  }
+
+  /** Replaces what a role of a workspace grants, and returns what it granted. */
+  @Put("/role/:workspace")
+  async role(
+    @Parameter("workspace") workspace: string,
+    @JSONBody() body: unknown,
+  ) {
+    const { name, permissions } = Role.parse(body);
+    const roles = GetModel(RoleModel, workspace);
+    const role = (await roles.getAll()).find((one) => one.name === name);
+    if (!role) throw new HTTPResult(404, { name });
+    await roles.update(role._id, { permissions });
+    return { permissions: role.permissions };
   }
 
   @Post("/load")
