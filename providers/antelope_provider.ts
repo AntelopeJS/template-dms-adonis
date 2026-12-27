@@ -90,7 +90,7 @@ export default class AntelopeProvider {
           config: {
             url: env.get('MONGODB_URL'),
             database: env.get('MONGODB_DATABASE'),
-            ...(!this.app.inProduction && { options: { serverSelectionTimeoutMS: 2000 } }),
+            ...(!this.app.inProduction && { options: { serverSelectionTimeoutMS: 10_000 } }),
           },
         },
         '@antelopejs/event-store-database': {},
