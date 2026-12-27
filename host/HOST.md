@@ -20,6 +20,7 @@ A module never names its host. It asks for five things through `@antelopejs/inte
 - Each path parameter is decoded once, after the segments matched. An encoded `/` stays inside its parameter. A malformed escape, such as `%E9`, reaches the route as sent.
 - The route reads the body itself. A framework that parses bodies must hand over the request before its parser runs.
 - Modules add and remove routes while they run, such as the webhook of an automation. The framework asks `serves()` for each request. It cannot copy the addresses once at start.
+- A guard on a controller's class runs before each of its routes. `@antelopejs/interface-api` keeps it with the controller's properties, under a symbol. A host that reads only the named properties lets every signed-in member in.
 - `prefix` routes run before the handler, from the highest priority down, and one that answers ends the request. `postfix` routes run after it. `monitor` routes see a copy of every answer, a 404 included, and change nothing.
 - A thrown `HTTPResult` is the answer. A `SyntaxError` while a parameter is read is a 400. Any other error is a 500.
 - `HEAD` runs the `GET` route and sends no body.

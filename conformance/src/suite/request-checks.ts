@@ -33,6 +33,9 @@ async function firstEvent(answer: Response): Promise<string> {
 export const DECODES_PARAMETERS =
   "decodes each path parameter once, after the segments matched";
 
+export const GUARDS_CLASS =
+  "runs the guard of a class before each of its routes";
+
 /** How a host must read a request and send an answer, whatever the module that runs the route. */
 export const REQUEST_CHECKS: Check[] = [
   {
@@ -108,6 +111,23 @@ export const REQUEST_CHECKS: Check[] = [
         status: 500,
         body: "it broke",
       });
+    },
+  },
+  {
+    name: GUARDS_CLASS,
+    async run(dashboard) {
+      for (const [who, status] of [
+        ["nobody", 401],
+        ["viewer", 403],
+        ["owner", 200],
+      ] as const) {
+        const { status: read } = await dashboard.as(who, "/probe/owner/route");
+        const write = await dashboard.as(who, "/probe/owner/body", {
+          method: "POST",
+          body: {},
+        });
+        assert.deepEqual([read, write.status], [status, status], who);
+      }
     },
   },
   {

@@ -29,6 +29,7 @@ import {
   LoadModule,
 } from "@antelopejs/interface-core/modules";
 import { GetRuntimeInfo } from "@antelopejs/interface-core/runtime";
+import { AuthOwnerOnly } from "@antelopejs/interface-dms/auth";
 import type { PassThrough } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -50,6 +51,20 @@ export function watchLifecycle(): void {
   Events.ModulesStarted.register(() => void lifecycle.push("ModulesStarted"));
   provided.database = hasProvider("database");
   provided.redis = hasProvider("redis");
+}
+
+/** Guarded on its class, as every route of the automation, database and translation consoles is. */
+@AuthOwnerOnly()
+export class OwnerProbe extends Controller("/probe/owner") {
+  @Get("/route")
+  route() {
+    return { isOwner: true };
+  }
+
+  @Post("/body")
+  body(@JSONBody() body: unknown) {
+    return { body };
+  }
 }
 
 /** The address `/hook` opens and closes, the way an automation does with its webhook. */

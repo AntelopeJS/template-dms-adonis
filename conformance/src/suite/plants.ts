@@ -1,6 +1,6 @@
 import { type HostName, HOSTS } from "./host";
 import type { PlantedEdit } from "./loader";
-import { DECODES_PARAMETERS } from "./request-checks";
+import { DECODES_PARAMETERS, GUARDS_CLASS } from "./request-checks";
 
 interface Plant {
   bug: string;
@@ -93,6 +93,28 @@ export const PLANTS: Plant[] = [
       ],
     ],
     caughtBy: [DECODES_PARAMETERS],
+  },
+  {
+    bug: "the guard of a class never runs",
+    edits: [
+      [
+        "adonis",
+        {
+          file: "/host/dist/routing/invoke-route.js",
+          find: "Reflect.ownKeys(properties)",
+          replace: "Object.keys(properties)",
+        },
+      ],
+      [
+        "antelope",
+        {
+          file: "/api/dist/implementations/api/index.js",
+          find: "return [...Object.entries(table), ...symbols];",
+          replace: "return Object.entries(table);",
+        },
+      ],
+    ],
+    caughtBy: [GUARDS_CLASS],
   },
   {
     bug: "a prefix that answers does not stop the request",

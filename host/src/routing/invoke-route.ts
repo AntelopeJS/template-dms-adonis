@@ -36,7 +36,7 @@ async function provided(
 }
 
 async function resolveParameter(
-  parameter: ComputedParameter | null,
+  parameter: ComputedParameter | null | undefined,
   controller: Instance,
   context: RequestContext,
 ) {
@@ -47,6 +47,7 @@ async function resolveParameter(
   return value;
 }
 
+/** Fills in the properties of a controller, and runs the guards of its class: `interface-api` keeps each guard as a property under a symbol, which `Object.entries` leaves out. */
 async function buildController<T extends object>(
   controllerClass: ControllerClass<T>,
   context: RequestContext,
@@ -57,7 +58,8 @@ async function buildController<T extends object>(
     ControllerMeta,
   );
   await Promise.all(
-    Object.entries(properties).map(async ([key, parameter]) => {
+    Reflect.ownKeys(properties).map(async (key) => {
+      const parameter = properties[key];
       const value = await resolveParameter(parameter, controller, context);
       Object.assign(controller, { [key]: value });
     }),
