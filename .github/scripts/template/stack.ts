@@ -9,7 +9,7 @@ export { sleep }
 /** The database `.env.example` names, where the DMS writes by default. */
 export const DEFAULT_DATABASE = 'template_dms_adonis'
 export const SYSTEM_DATABASES = ['admin', 'config', 'local']
-/** The modules `providers/antelope_provider.ts` lists, which `/` reports as loaded. */
+/** The modules `config/dms.ts` lists, which `/` reports. */
 export const EXPECTED_MODULES = [
   '@antelopejs/dms',
   '@antelopejs/dms-api',
@@ -21,7 +21,6 @@ export const EXPECTED_MODULES = [
   '@antelopejs/dms-marketing',
   '@antelopejs/dms-mailing',
   'template-dms-demo',
-  '@antelopejs/api',
   '@antelopejs/mongodb',
   '@antelopejs/event-store-database',
   '@antelopejs/auth-jwt',
@@ -272,38 +271,31 @@ export function setEnvValues(file: string, values: Record<string, string>): void
   writeFileSync(file, text)
 }
 
-export interface Ports {
-  http: number
-  api: number
-}
-
-/** Writes `.env` the way the README says (`cp .env.example .env`, `node ace generate:key`), then points it at the test's MongoDB and free ports. */
+/** Writes `.env` the way the README says (`cp .env.example .env`, `node ace generate:key`), then points it at the test's MongoDB and a free port. */
 export async function writeEnv(
   project: string,
   mongo: Mongo,
   overrides: Record<string, string> = {}
-): Promise<Ports> {
+): Promise<number> {
   await mustRun('cp', ['.env.example', '.env'], { cwd: project })
   await mustRun('node', ['ace', 'generate:key'], { cwd: project })
-  const ports = { http: await freePort(), api: await freePort() }
+  const port = await freePort()
   setEnvValues(join(project, '.env'), {
-    PORT: String(ports.http),
-    DMS_API_PORT: String(ports.api),
-    DMS_API_BASE_URL: `http://localhost:${ports.api}`,
+    PORT: String(port),
+    DMS_API_BASE_URL: `http://localhost:${port}`,
     MONGODB_URL: mongo.url,
     ...overrides,
   })
-  return ports
+  return port
 }
 
-/** Points `.env.test` at the test's MongoDB and free ports: `pnpm test` boots the whole application. */
+/** Points `.env.test` at the test's MongoDB and a free port: `pnpm test` boots the whole application. */
 export async function pointTestEnv(project: string, mongo: Mongo): Promise<void> {
-  const api = await freePort()
+  const port = await freePort()
   setEnvValues(join(project, '.env.test'), {
     MONGODB_URL: mongo.url,
-    DMS_API_PORT: String(api),
-    DMS_API_BASE_URL: `http://localhost:${api}`,
-    PORT: String(await freePort()),
+    PORT: String(port),
+    DMS_API_BASE_URL: `http://localhost:${port}`,
   })
 }
 
@@ -315,7 +307,6 @@ export const DEV_SERVER: Command = ['node', 'ace', 'serve']
 
 export interface Server {
   url: string
-  ports: Ports
   /** Everything the server printed so far. */
   log(): string
   /** Sends SIGINT to the server and resolves whether every process it started ended by itself within 20 seconds; kills them otherwise. */
@@ -325,7 +316,7 @@ export interface Server {
 /** Starts `command` in `project`, `node ace serve` by default, and resolves once `/dms/info` answers 200; rejects with the server's output when it dies or never answers. */
 export async function serve(
   project: string,
-  ports: Ports,
+  port: number,
   command: Command = DEV_SERVER
 ): Promise<Server> {
   const [program, ...args] = command
@@ -339,10 +330,9 @@ export async function serve(
   child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()))
   child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()))
   const ended = () => child.exitCode !== null || child.signalCode !== null
-  const url = `http://localhost:${ports.http}`
+  const url = `http://localhost:${port}`
   const server: Server = {
     url,
-    ports,
     log: () => output,
     async stop() {
       if (!groupAlive(child)) return true
@@ -370,11 +360,11 @@ export async function serve(
 /** Runs `body` against a started server and stops it afterwards, even when `body` throws. */
 export async function withServer<T>(
   project: string,
-  ports: Ports,
+  port: number,
   body: (server: Server) => Promise<T>,
   command: Command = DEV_SERVER
 ): Promise<T> {
-  const server = await serve(project, ports, command)
+  const server = await serve(project, port, command)
   try {
     return await body(server)
   } finally {

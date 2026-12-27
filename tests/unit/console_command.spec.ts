@@ -11,7 +11,6 @@ function runAce(...args: string[]) {
     env: {
       ...process.env,
       NODE_ENV: 'development',
-      DMS_API_PORT: '0',
       MONGODB_URL: NO_MONGODB,
     },
   })

@@ -8,5 +8,13 @@ export default antelopeFmtPreset({
   trailingComma: 'es5',
   quoteProps: 'consistent',
   arrowParens: 'always',
-  ignorePatterns: ['.dms-frontend/**', 'demo/**', 'public/assets/**', 'resources/**', 'tmp/**'],
+  ignorePatterns: [
+    '.dms-frontend/**',
+    'demo/**',
+    'host/**',
+    'conformance/**',
+    'public/assets/**',
+    'resources/**',
+    'tmp/**',
+  ],
 })

@@ -1,31 +1,18 @@
 import router from '@adonisjs/core/services/router'
-import app from '@adonisjs/core/services/app'
-import type { AntelopeRuntime } from '@antelopejs/core'
-import { AntelopeRuntimeBinding } from '#providers/antelope_provider'
+import { GetFrontendModules } from '@antelopejs/interface-dms'
+import { GetClientBaseUrl } from '@antelopejs/interface-dms/client-base-url'
+import dmsConfig from '#config/dms'
 
-const DMS_INTERFACE = '@antelopejs/interface-dms'
-const DMS_CLIENT_BASE_URL_INTERFACE = '@antelopejs/interface-dms/client-base-url'
-
-async function runtime(): Promise<AntelopeRuntime> {
-  return app.container.make(AntelopeRuntimeBinding)
-}
-
-router.get('/', async () => {
-  const rt = await runtime()
-  return {
-    host: 'adonisjs',
-    dms: { running: rt.isRunning, modules: rt.manager.listModules() },
-  }
-})
+router.get('/', () => ({
+  host: 'adonisjs',
+  dms: { modules: Object.keys(dmsConfig.modules) },
+}))
 
 router.get('/dms/info', async () => {
-  const rt = await runtime()
-  const clientBaseUrl = await rt.use(DMS_CLIENT_BASE_URL_INTERFACE).GetClientBaseUrl()
-  const frontendModules = await rt.use(DMS_INTERFACE).GetFrontendModules()
-
+  const frontendModules = await GetFrontendModules()
   return {
     servedBy: 'adonis',
-    clientBaseUrl,
+    clientBaseUrl: await GetClientBaseUrl(),
     frontendModules: frontendModules.map((module) => module.name),
   }
 })

@@ -21,7 +21,6 @@ function productionLog(variables: NodeJS.ProcessEnv) {
       ...process.env,
       NODE_ENV: 'production',
       PORT: '0',
-      DMS_API_PORT: '0',
       DMS_JWT_SECRET: ownSecret(),
       DMS_HTML_RENDER_SECRET: ownSecret(),
       DMS_BOOTSTRAP_SECRET: ownSecret(),

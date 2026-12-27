@@ -14,16 +14,20 @@ export default defineConfig({
       file: () => import('@adonisjs/core/providers/repl_provider'),
       environment: ['repl', 'test'],
     },
-    () => import('#providers/antelope_provider'),
+    () => import('#providers/dms_provider'),
   ],
 
   preloads: [() => import('#start/routes'), () => import('#start/kernel')],
 
   /**
-   * The demo module the runtime loads from `demo/`, copied into the production build: its manifest,
-   * its compiled code, the Markdown it reads and the catalogs dms-lang edits.
+   * The workspace packages the application runs, copied into the production build with the
+   * workspace file that lets `pnpm install --prod` find them: the host of the DMS modules, then
+   * the demo module with its compiled code, the Markdown it reads and the catalogs dms-lang edits.
    */
   metaFiles: [
+    { pattern: 'pnpm-workspace.yaml', reloadServer: false },
+    { pattern: 'host/package.json', reloadServer: false },
+    { pattern: 'host/dist/**/*.js', reloadServer: false },
     { pattern: 'demo/package.json', reloadServer: false },
     { pattern: 'demo/dist/**/*.js', reloadServer: false },
     { pattern: 'demo/content/**', reloadServer: false },

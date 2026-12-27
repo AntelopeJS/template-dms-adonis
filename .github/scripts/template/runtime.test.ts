@@ -27,10 +27,10 @@ await test('config-mapping', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo, {
+    const port = await writeEnv(project.dir, mongo, {
       DMS_CLIENT_BASE_URL: 'http://localhost:4242',
     })
-    await withServer(project.dir, ports, async (server) => {
+    await withServer(project.dir, port, async (server) => {
       const info = await getJson(`${server.url}/dms/info`)
       assert.ok(isRecord(info.json))
       assert.equal(
@@ -57,8 +57,8 @@ await test('database-override', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo, { MONGODB_DATABASE: 'mapped' })
-    await withServer(project.dir, ports, async () => {
+    const port = await writeEnv(project.dir, mongo, { MONGODB_DATABASE: 'mapped' })
+    await withServer(project.dir, port, async () => {
       const names = await databases(mongo)
       assert.ok(names.includes('mapped'), 'the configured database exists')
       assert.ok(!names.includes(DEFAULT_DATABASE), 'the default database was never created')
@@ -76,8 +76,8 @@ await test('first-run-setup-token', async (t) => {
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
     const token = 'template-test-runtime-setup-token'
-    const ports = await writeEnv(project.dir, mongo, { DMS_SETUP_TOKEN: token })
-    await withServer(project.dir, ports, async (server) => {
+    const port = await writeEnv(project.dir, mongo, { DMS_SETUP_TOKEN: token })
+    await withServer(project.dir, port, async (server) => {
       let announced: RegExpExecArray | null = null
       for (let attempt = 0; attempt < 60 && !announced; attempt += 1) {
         announced = SETUP_LINE.exec(server.log())
@@ -90,7 +90,7 @@ await test('first-run-setup-token', async (t) => {
       assert.equal(announced[1], 'http://localhost:3001', 'on the origin of DMS_CLIENT_BASE_URL')
       assert.ok(!server.log().includes(token), 'the terminal never prints the setup token')
 
-      const api = `http://localhost:${ports.api}/api/onboarding`
+      const api = `http://localhost:${port}/api/onboarding`
       const before = await getJson(`${api}/informations`)
       assert.ok(isRecord(before.json))
       assert.equal(before.json.has_onboarded, false)
@@ -145,7 +145,7 @@ await test('mongo-unreachable', async (t) => {
     const started = await run('node', ['ace', 'serve'], { cwd: project.dir, timeoutMs: 120_000 })
     assert.notEqual(started.code, 0, 'the process failed')
     assert.notEqual(started.code, null, 'the process exited by itself')
-    assert.match(started.output, /ModuleManager\.constructAll|constructModules/)
+    assert.match(started.output, /MongoServerSelectionError/)
     assert.doesNotMatch(started.output, /started HTTP server/)
     const names = await databases(mongo)
     assert.ok(!names.includes(DEFAULT_DATABASE), 'MongoDB received no database')
@@ -168,10 +168,10 @@ await test('restart-persistence', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo, {
+    const port = await writeEnv(project.dir, mongo, {
       MONGODB_URL: `${mongo.url}/?appName=${SERVER_APP_NAME}`,
     })
-    const first = await serve(project.dir, ports)
+    const first = await serve(project.dir, port)
     try {
       assert.ok((await connections(mongo, SERVER_APP_NAME)) > 0, 'the server holds connections')
       const marked = await mongosh(
@@ -184,7 +184,7 @@ await test('restart-persistence', async (t) => {
     }
     assert.equal(await settledConnections(mongo), 0, 'every connection of the server is closed')
     const before = await collections(mongo, DEFAULT_DATABASE)
-    await withServer(project.dir, ports, async () => {
+    await withServer(project.dir, port, async () => {
       const marker = await mongosh(
         mongo,
         `JSON.stringify(db.getSiblingDB('${DEFAULT_DATABASE}').getCollection('test_marker').findOne({ _id: 'kept' }))`

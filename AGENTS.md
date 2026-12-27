@@ -1,15 +1,16 @@
 # AntelopeJS DMS inside AdonisJS
 
-This AdonisJS application runs the AntelopeJS DMS as an embedded guest runtime:
+This AdonisJS application runs the AntelopeJS DMS as a library, without the AntelopeJS runtime:
 `antelope.config.ts` is read only by `ajs dms build` and `ajs dms start`, and lists
 the installed dependencies that ship a dashboard frontend, plus the demo module in `demo/`.
 It gives each module whose frontend reads its config the public options of
-`providers/public_module_options.ts`, as the provider does, so the dashboard and the runtime
-agree on the homepage, URLs and keys. `providers/antelope_provider.ts` creates the
-runtime with `createRuntime` and lists the modules: the DMS modules are ordinary npm
-dependencies, and `template-dms-demo` is the local module in `demo/`. Host code reaches the
-DMS through `runtime.use('<interface package>[/subpath]')`, never by importing an
-`@antelopejs/interface-*` package.
+`providers/public_module_options.ts`, as `config/dms.ts` does, so the dashboard and the runtime
+agree on the homepage, URLs and keys. `config/dms.ts` lists the
+modules and their configuration: the DMS modules are ordinary npm dependencies, and
+`template-dms-demo` is the local module in `demo/`. `providers/dms_provider.ts` starts them
+through `host/`, whose contract is `host/HOST.md`, and `app/middleware/dms_middleware.ts` hands
+them their requests. Application code imports the `@antelopejs/interface-*` packages and calls
+them; add each one to `package.json` in the range the DMS modules use.
 
 `demo/` holds the pages, seed data and frontend of the demo, Helio: `demo/src` is an
 AntelopeJS module (its pages, tables, fixtures and controllers), `demo/content` the Markdown
@@ -30,10 +31,10 @@ synced. Restart Codex if a skill does not appear.
 
 The DMS skills assume an
 `ajs`-driven project when they talk about `antelope.config.ts` and dev servers:
-here, configure modules in the provider and run the app with `pnpm dev`. The
+here, configure modules in `config/dms.ts` and run the app with `pnpm dev`. The
 dashboard is built and served with `pnpm frontend:build` then
-`pnpm frontend:start` while `pnpm dev` runs; `ajs dms dev` does not work in
-embedded mode.
+`pnpm frontend:start` while `pnpm dev` runs; `ajs dms dev` does not work
+here.
 
 ## Checks
 

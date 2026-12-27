@@ -3,8 +3,8 @@ type PublicVariable = 'DMS_API_BASE_URL' | 'DMS_CLIENT_BASE_URL' | 'STRIPE_PUBLI
 
 /**
  * The public options of the modules whose dashboard frontend reads its config, shared by the
- * runtime `antelope_provider.ts` starts and the dashboard `pnpm frontend:build` bundles from
- * `antelope.config.ts`, so both use the same homepage, URLs and keys. The provider adds the
+ * modules `config/dms.ts` runs and the dashboard `pnpm frontend:build` bundles from
+ * `antelope.config.ts`, so both use the same homepage, URLs and keys. `config/dms.ts` adds the
  * secrets, which the dashboard never needs.
  */
 export function publicModuleOptions(variable: (name: PublicVariable) => string | undefined) {
@@ -15,7 +15,7 @@ export function publicModuleOptions(variable: (name: PublicVariable) => string |
       clientBaseUrl: variable('DMS_CLIENT_BASE_URL'),
       meta: {
         title: 'AntelopeJS DMS on AdonisJS',
-        description: 'DMS running as a guest of an AdonisJS application',
+        description: 'DMS running in an AdonisJS application',
       },
     },
     '@antelopejs/dms-saas': {

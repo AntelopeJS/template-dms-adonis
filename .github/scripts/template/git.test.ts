@@ -16,12 +16,7 @@ await test('gitignore', async (t) => {
     const ignored = await run('git', ['check-ignore', '-q', path], { cwd })
     assert.equal(ignored.code, 0, `${path} is ignored`)
   }
-  for (const path of [
-    'providers/antelope_provider.ts',
-    '.env.example',
-    '.env.test',
-    'package.json',
-  ]) {
+  for (const path of ['config/dms.ts', '.env.example', '.env.test', 'package.json']) {
     const kept = await run('git', ['check-ignore', '-q', path], { cwd })
     assert.equal(kept.code, 1, `${path} is not ignored`)
   }
