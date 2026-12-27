@@ -77,7 +77,11 @@ export class Visitor {
     return visitor;
   }
 
-  /** Opens an address and returns what the page shows once it has settled. */
+  /**
+   * Opens an address and returns what the page shows once it has settled. It
+   * leaves the page before first: one that refreshes itself, as the request log
+   * does, would add its calls to this one's.
+   */
   async open(address: string): Promise<PageView> {
     const { page } = this;
     const calls = new Set<string>();
@@ -91,6 +95,7 @@ export class Visitor {
       quietSince = Date.now();
     };
     page.removeAllListeners();
+    await page.goto("about:blank");
     page.on("request", (request) => {
       if (isCounted(request.url())) waiting += 1;
     });
