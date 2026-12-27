@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
 import { DEMO_ACCOUNTS } from "../page/seed";
 import {
   type Answer,
@@ -22,7 +23,7 @@ const { email: OWNER_EMAIL } = DEMO_ACCOUNTS.owner;
 
 const statusOf = async (answer: Promise<Answer>) => (await answer).status;
 
-async function firstVehicle(dashboard: Dashboard): Promise<Vehicle> {
+export async function firstVehicle(dashboard: Dashboard): Promise<Vehicle> {
   const [vehicle] = (await dashboard.vehicles()).results;
   assert.ok(vehicle, "the demo has no vehicle");
   return vehicle;
@@ -80,6 +81,7 @@ export const DASHBOARD_CHECKS: Check[] = [
         body: { token: refresh_token },
       });
       assert.ok((await statusOf(signOut)) < 300);
+      await sleep(dashboard.keepsAccessMs);
       assert.equal(await statusOf(dashboard.call(list, { token })), 401);
     },
   },

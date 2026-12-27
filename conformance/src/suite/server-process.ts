@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const START_TIMEOUT_MS = 60_000;
 const POLL_MS = 200;
-const OUTPUT_KEPT = 4000;
+const OUTPUT_KEPT = 20_000;
 
 const isInternet = (
   address: AddressInfo | string | null,

@@ -9,13 +9,20 @@ export const Tokens = z.object({
 });
 export type Tokens = z.infer<typeof Tokens>;
 
-const Vehicle = z.object({
-  _id: z.string(),
-  name: z.string(),
-  plate: z.string(),
-  kilometres: z.number(),
-  status: z.string(),
-});
+/** A row of the DMS has its id in `_id`, and a row of an application in `id`. */
+const Row = z
+  .looseObject({ _id: z.string().optional(), id: z.string().optional() })
+  .transform(({ _id, id, ...row }) => ({ ...row, _id: _id ?? id }));
+
+const Vehicle = Row.pipe(
+  z.object({
+    _id: z.string(),
+    name: z.string(),
+    plate: z.string(),
+    kilometres: z.number(),
+    status: z.string(),
+  }),
+);
 export type Vehicle = z.infer<typeof Vehicle>;
 export type VehicleEdit = Partial<Vehicle>;
 
@@ -83,6 +90,8 @@ export class Dashboard {
     readonly password: string,
     /** The one origin browsers may call the server from. */
     readonly origin: string,
+    /** How long the server may keep what the DMS said of a session. */
+    readonly keepsAccessMs = 0,
   ) {}
 
   /** One request, sent as it is given. */
