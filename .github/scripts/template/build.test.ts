@@ -36,6 +36,7 @@ await test('production-server', async (t) => {
       DMS_HTML_RENDER_SECRET: own(),
       DMS_BOOTSTRAP_SECRET: own(),
       DMS_SESSION_SECRET: own(),
+      FILE_STORAGE_PATH: join(project.dir, 'uploads'),
     })
     await withServer(
       build,

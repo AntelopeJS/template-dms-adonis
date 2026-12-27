@@ -11,9 +11,12 @@ import { projectController } from "./project-controller";
 import {
   assertClosable,
   assertEndAfterStart,
+  assertNotInvoiced,
   assertPlanned,
   assertQuoteOfCustomer,
   assertUniqueCode,
+  deleteTasksOfDeleted,
+  fillProjectCode,
 } from "./project-rules";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 
@@ -126,9 +129,9 @@ export class PageHelioProjects extends PageController(
    * sort and the planning reads from this week onwards. `?customer=<id>` (a
    * customer's "See projects") lists that customer's projects, shown as a
    * removable chip. A project already on site or finished carries its history
-   * (tasks, invoices, a monitored site), so only one planned, scheduled or on
-   * hold may be deleted. Every write keeps one project per code and an end on
-   * or after the start (an edit may send only one of the dates), a project
+   * (tasks, a monitored site), so only one planned, scheduled or on hold may be
+   * deleted, with its tasks, and only while no invoice was issued for it.
+   * Every write keeps one project per code and an end on or after the start (an edit may send only one of the dates), a project
    * closes once its work has started, and one moved on site or to done reaches
    * the activity feed.
    */
@@ -236,6 +239,7 @@ export class PageHelioProjects extends PageController(
         const tenantId = getRequestTenantId(ctx);
         assertPlanned(body.plannedStart, body.plannedEnd);
         assertEndAfterStart(body.plannedStart, body.plannedEnd);
+        await fillProjectCode(tenantId, body);
         await assertUniqueCode(tenantId, body.code);
         await assertQuoteOfCustomer(tenantId, body.customer, body.quote);
       },
@@ -257,6 +261,11 @@ export class PageHelioProjects extends PageController(
           );
         }
         return afterProjectEdit(tenantId, id, body.status, current.status);
+      },
+      delete: async (ctx, { ids }) => {
+        const tenantId = getRequestTenantId(ctx);
+        await assertNotInvoiced(tenantId, ids);
+        return () => deleteTasksOfDeleted(tenantId, ids);
       },
     },
   });

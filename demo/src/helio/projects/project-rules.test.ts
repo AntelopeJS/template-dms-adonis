@@ -1,11 +1,22 @@
 import assert from "node:assert";
 import { afterEach, describe, it, mock } from "node:test";
+import { Invoice, InvoiceModel, type InvoiceStatus } from "../finance/database";
+import { guardNew } from "../shared/new-guard.test-helper";
 import { storeRows } from "../shared/stored-rows.test-helper";
-import { Project, ProjectModel } from "./database";
+import {
+  Project,
+  ProjectModel,
+  ProjectTask,
+  ProjectTaskModel,
+} from "./database";
+import "./list-page";
+import { projectController } from "./project-controller";
 import {
   assertClosable,
+  assertNotInvoiced,
   assertPlanned,
   assertUniqueCode,
+  deleteTasksOfDeleted,
 } from "./project-rules";
 
 const TENANT = "default";
@@ -33,6 +44,21 @@ void describe("the code of a project", () => {
   });
 });
 
+void describe("an imported project", () => {
+  void it("takes the next code when its row has none", async () => {
+    storeRows(ProjectModel, [projectOf("p1", "CH-0101")]);
+    const day = new Date("2026-12-28");
+    const { code } = await guardNew(
+      projectController,
+      Object.assign(projectOf("p2", ""), {
+        plannedStart: day,
+        plannedEnd: day,
+      }),
+    );
+    assert.strictEqual(code, "CH-0102");
+  });
+});
+
 void describe("the dates and the closing of a project", () => {
   void it("refuses a project without a start or an end", () => {
     const day = "2026-12-28";
@@ -46,5 +72,33 @@ void describe("the dates and the closing of a project", () => {
       assert.doesNotThrow(() => assertClosable(status));
     for (const status of ["planned", "scheduled", "done"])
       assert.throws(() => assertClosable(status), { status: 409 });
+  });
+});
+
+void describe("the deletion of projects", () => {
+  void it("takes the tasks of those really deleted along", async () => {
+    storeRows(ProjectModel, [projectOf("refused", "CH-1")]);
+    const tasks = ["refused", "gone", "gone", "other"].map((project, index) =>
+      Object.assign(new ProjectTask(), { _id: `t${index}`, project }),
+    );
+    storeRows(ProjectTaskModel, tasks);
+    await deleteTasksOfDeleted(TENANT, ["refused", "gone"]);
+    assert.deepStrictEqual(
+      tasks.map(({ project }) => project),
+      ["refused", "other"],
+    );
+  });
+
+  void it("is refused once an invoice was issued", async () => {
+    const invoiceOf = (project: string, status: InvoiceStatus) =>
+      Object.assign(new Invoice(), { _id: `i-${project}`, project, status });
+    storeRows(InvoiceModel, [
+      invoiceOf("p1", "draft"),
+      invoiceOf("p2", "cancelled"),
+    ]);
+    await assert.doesNotReject(assertNotInvoiced(TENANT, ["p1", "p3"]));
+    await assert.rejects(assertNotInvoiced(TENANT, ["p1", "p2"]), {
+      status: 409,
+    });
   });
 });
