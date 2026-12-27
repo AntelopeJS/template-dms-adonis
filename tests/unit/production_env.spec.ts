@@ -64,4 +64,16 @@ test.group('Production environment', () => {
     })
     assert.notInclude(output, '"DMS_COOKIE_SECURE"')
   }).timeout(BOOT_TIMEOUT_MS + 5000)
+
+  test('a production server refuses to store uploads where pnpm build deletes them', async ({
+    assert,
+  }) => {
+    for (const path of ['', '.antelope/file-storage']) {
+      const { code, output } = await startProduction({ FILE_STORAGE_PATH: path })
+      assert.equal(code, 1, output)
+      assert.include(output, '"FILE_STORAGE_PATH"')
+    }
+    const { output } = await startProduction({ FILE_STORAGE_PATH: app.makePath('uploads') })
+    assert.notInclude(output, '"FILE_STORAGE_PATH"')
+  }).timeout(BOOT_TIMEOUT_MS * 3 + 5000)
 })
