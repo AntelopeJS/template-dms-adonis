@@ -9,5 +9,5 @@
     "outDir": "dist/config",
     "tsBuildInfoFile": "dist/config/.tsbuildinfo"
   },
-  "include": ["locales.config.mts"]
+  "include": ["locales.config.mts", "prepare-types.mts"]
 }

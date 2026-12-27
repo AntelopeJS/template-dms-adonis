@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { copyProject, installAsUser, mustRun, pointTestEnv, run, withMongo } from './stack.ts'
+import { copyProject, mustRun, pointTestEnv, run, withMongo } from './stack.ts'
 
 await test('lint-typecheck', async (t) => {
   const project = copyProject()
@@ -32,7 +32,6 @@ await test('checks', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   const cwd = project.dir
-  await installAsUser(cwd)
   await withMongo(async (mongo) => {
     await pointTestEnv(cwd, mongo)
     await mustRun('git', ['init', '-q'], { cwd })
