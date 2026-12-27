@@ -9,10 +9,11 @@ import {
   type VehicleEdit,
   type Who,
 } from "./dashboard";
+import type { Outside } from "./host";
 
 export interface Check {
   name: string;
-  run(dashboard: Dashboard): Promise<void>;
+  run(dashboard: Dashboard, outside: Outside): Promise<void>;
 }
 
 const COLUMNS = ["name", "plate", "kilometres", "status"];

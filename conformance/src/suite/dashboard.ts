@@ -3,7 +3,7 @@ import { DEMO_ACCOUNTS } from "../page/seed";
 
 export type Who = keyof typeof DEMO_ACCOUNTS | "nobody";
 
-const Tokens = z.object({
+export const Tokens = z.object({
   access_token: z.string(),
   refresh_token: z.string(),
 });

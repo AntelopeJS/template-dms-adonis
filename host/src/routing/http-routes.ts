@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
+  Controller,
   type CorsConfig,
+  HandlerPriority,
   HTTPResult,
   IsHTTPResult,
   type RequestContext,
@@ -87,7 +89,21 @@ export class HttpRoutes {
   private readonly open = new Set<ServerResponse>();
   private isClosing = false;
 
-  constructor(public cors: CorsConfig) {}
+  /** CORS is a prefix like the others, so a module may answer a public address before it. */
+  constructor(public cors: CorsConfig) {
+    this.table.register("module-host:cors", {
+      mode: "prefix",
+      method: "any",
+      location: "/",
+      priority: HandlerPriority.HIGHEST,
+      controller: Controller(""),
+      properties: {},
+      parameters: [
+        { provider: (context: RequestContext) => context, modifiers: [] },
+      ],
+      callback: (context: RequestContext) => applyCors(this.cors, context),
+    });
+  }
 
   private async runAround(
     mode: Exclude<AroundMode, "monitor">,
@@ -113,8 +129,6 @@ export class HttpRoutes {
       context.response = new HTTPResult(404, "Not Found");
       if (context.rawRequest.method !== "OPTIONS") return;
     }
-    const preflight = applyCors(this.cors, context);
-    if (preflight) return replaceResponse(context, preflight);
     if (await this.runAround("prefix", selected, context)) return;
     if (!match) return;
     const answer = await invokeRoute(match, context);

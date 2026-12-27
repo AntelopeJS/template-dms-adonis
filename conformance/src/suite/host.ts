@@ -1,12 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseEnv } from "node:util";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
 import { PASSWORD_VARIABLE } from "../page/seed";
 import { Dashboard } from "./dashboard";
+import { Inbox } from "./inbox";
 import { PLANT_VARIABLE, type PlantedEdit } from "./loader";
 import { freePort, ServerProcess } from "./server-process";
 
@@ -36,9 +39,18 @@ const Message = z.object({
   step: z.string().optional(),
 });
 
+/** What a module of the host exchanges with, besides the dashboard. */
+export interface Outside {
+  /** Where every mail it sends arrives. */
+  inbox: Inbox;
+  /** What Stripe signs its events with. */
+  stripeWebhookSecret: string;
+}
+
 /** A host running in a process of its own, on a database of its own. */
 export interface RunningHost {
   dashboard: Dashboard;
+  outside: Outside;
   /** Every package the process has loaded so far, as its loader hook saw them. */
   packages: ReadonlySet<string>;
   /** Starts the built dashboard in front of it, for a browser, and returns its address. */
@@ -72,14 +84,14 @@ function environment(port: number, dashboardUrl: string) {
     PORT: String(port),
     APP_KEY: secret(),
     MONGODB_URL,
-    DMS_API_HOST: "127.0.0.1",
-    DMS_API_PORT: String(port),
     DMS_API_BASE_URL: localUrl(port),
     DMS_CLIENT_BASE_URL: dashboardUrl,
     DMS_JWT_SECRET: secret(),
     DMS_HTML_RENDER_SECRET: secret(),
     DMS_BOOTSTRAP_SECRET: secret(),
     DMS_SESSION_SECRET: secret(),
+    STRIPE_SECRET_KEY: `sk_test_${secret()}`,
+    STRIPE_WEBHOOK_SECRET: `whsec_${secret()}`,
   };
 }
 
@@ -94,10 +106,14 @@ export async function startHost(
   const packages = new Set<string>();
   const steps: string[] = [];
   let isPlanted = false;
+  const inbox = new Inbox();
+  const files = await mkdtemp(path.join(tmpdir(), "dms-conformance-"));
   const env = {
     ...environment(port, localUrl(dashboardPort)),
     MONGODB_DATABASE: database,
     [PASSWORD_VARIABLE]: password,
+    SMTP_PORT: String(await inbox.open()),
+    CONFORMANCE_FILES: files,
     ...(plant && { [PLANT_VARIABLE]: JSON.stringify(plant) }),
   };
   const host = new ServerProcess(
@@ -114,6 +130,8 @@ export async function startHost(
   const stop = async () => {
     await Promise.all(fronts.map((front) => front.end("SIGTERM")));
     await host.end("SIGKILL");
+    inbox.close();
+    await rm(files, { recursive: true });
     await dropDatabase(database);
   };
   try {
@@ -126,6 +144,7 @@ export async function startHost(
   }
   return {
     dashboard: new Dashboard(localUrl(port), password, env.DMS_CLIENT_BASE_URL),
+    outside: { inbox, stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET },
     packages,
     async openDashboard(protocolVersion) {
       const onPort = protocolVersion ? await freePort() : dashboardPort;

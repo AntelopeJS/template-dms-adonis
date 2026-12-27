@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { type AddressInfo, createServer } from "node:net";
+import { type AddressInfo, createServer, type Server } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const START_TIMEOUT_MS = 60_000;
@@ -11,13 +11,18 @@ const isInternet = (
   address: AddressInfo | string | null,
 ): address is AddressInfo => typeof address === "object" && address !== null;
 
+export function addressPort(server: Server): number {
+  const address = server.address();
+  if (!isInternet(address)) throw new Error("The server has no port");
+  return address.port;
+}
+
 export async function freePort(): Promise<number> {
   const server = createServer().listen(0, "127.0.0.1");
   await once(server, "listening");
-  const address = server.address();
+  const port = addressPort(server);
   server.close();
-  if (!isInternet(address)) throw new Error("No free port");
-  return address.port;
+  return port;
 }
 
 /** A server in a process of its own. */

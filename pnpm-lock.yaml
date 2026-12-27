@@ -163,9 +163,33 @@ importers:
       '@antelopejs/dms':
         specifier: ~0.33.0
         version: 0.33.0(@antelopejs/core@1.27.1(mocha@12.0.3))(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+      '@antelopejs/dms-api':
+        specifier: ~0.15.0
+        version: 0.15.0(@antelopejs/interface-data-api@0.9.3(@antelopejs/interface-api-util@0.4.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database-decorators@0.6.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.6))
+      '@antelopejs/dms-automation':
+        specifier: ~0.19.0
+        version: 0.19.0(@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.6))
+      '@antelopejs/dms-database':
+        specifier: ~0.14.0
+        version: 0.14.0(@antelopejs/interface-data-api@0.9.3(@antelopejs/interface-api-util@0.4.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database-decorators@0.6.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-event-store@0.1.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.6))
       '@antelopejs/dms-frontend':
         specifier: ~0.15.0
         version: 0.15.0(@antelopejs/core@1.27.1(mocha@12.0.3))
+      '@antelopejs/dms-lang':
+        specifier: ~0.15.0
+        version: 0.15.0(8165b743a4d4c5dfaffa3d71c13b7d2f)
+      '@antelopejs/dms-mailing':
+        specifier: ~0.17.0
+        version: 0.17.0(@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.6))
+      '@antelopejs/dms-marketing':
+        specifier: ~0.18.0
+        version: 0.18.0(@antelopejs/interface-file-storage@0.1.11(@antelopejs/interface-core@0.5.6))
+      '@antelopejs/dms-media':
+        specifier: ~0.15.0
+        version: 0.15.0(@antelopejs/interface-data-api@0.9.3(@antelopejs/interface-api-util@0.4.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database-decorators@0.6.1(@antelopejs/interface-api@0.4.1(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-database@0.4.8(@antelopejs/interface-core@0.5.6)))(@antelopejs/interface-event-store@0.1.1(@antelopejs/interface-core@0.5.6))(@types/node@24.19.5)
+      '@antelopejs/dms-saas':
+        specifier: ~0.22.0
+        version: 0.22.0(@antelopejs/interface-event-store@0.1.1(@antelopejs/interface-core@0.5.6))(@types/node@24.19.5)
       '@antelopejs/event-store-database':
         specifier: ~0.1.0
         version: 0.1.3

@@ -10,9 +10,16 @@ const Environment = z.object({
   DMS_BOOTSTRAP_SECRET: z.string().min(1),
   MONGODB_URL: z.string().min(1),
   MONGODB_DATABASE: z.string().min(1),
+  STRIPE_SECRET_KEY: z.string().min(1),
+  STRIPE_PUBLISHABLE_KEY: z.string().min(1),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1),
+  /** The local server that receives the mail. */
+  SMTP_PORT: z.coerce.number(),
+  /** The folder of the files the modules write: uploads and translations. */
+  CONFORMANCE_FILES: z.string().min(1),
 });
 
-/** The modules both hosts run, with the same configuration: the published DMS, what it stores in, and the pages of this package. */
+/** The modules both hosts run, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. */
 export function conformanceModules(): ModuleEntries {
   const env = Environment.parse(process.env);
   return {
@@ -26,6 +33,28 @@ export function conformanceModules(): ModuleEntries {
         frontend: { bootstrapSecret: env.DMS_BOOTSTRAP_SECRET },
       },
     },
+    "@antelopejs/dms-api": {},
+    "@antelopejs/dms-automation": {},
+    "@antelopejs/dms-database": {},
+    "@antelopejs/dms-lang": {
+      config: {
+        editable: true,
+        workspacesDir: path.join(env.CONFORMANCE_FILES, "translations"),
+      },
+    },
+    "@antelopejs/dms-mailing": {},
+    "@antelopejs/dms-marketing": {},
+    "@antelopejs/dms-media": {},
+    "@antelopejs/dms-saas": {
+      config: {
+        registration: { paymentMethod: "none" },
+        stripe: {
+          secretKey: env.STRIPE_SECRET_KEY,
+          publishableKey: env.STRIPE_PUBLISHABLE_KEY,
+          webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+        },
+      },
+    },
     "dms-conformance": { path: path.join(__dirname, "..") },
     "@antelopejs/mongodb": {
       config: { url: env.MONGODB_URL, database: env.MONGODB_DATABASE },
@@ -34,10 +63,12 @@ export function conformanceModules(): ModuleEntries {
     "@antelopejs/auth-jwt": { config: { secret: env.DMS_JWT_SECRET } },
     "@antelopejs/file-storage-local": {
       config: {
-        storagePath: ".antelope/file-storage",
+        storagePath: path.join(env.CONFORMANCE_FILES, "uploads"),
         baseUrl: env.DMS_API_BASE_URL,
       },
     },
-    "@antelopejs/nodemailer": { config: { ethereal: true } },
+    "@antelopejs/nodemailer": {
+      config: { host: "127.0.0.1", port: env.SMTP_PORT, secure: false },
+    },
   };
 }

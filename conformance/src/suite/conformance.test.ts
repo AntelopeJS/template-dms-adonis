@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { type Check, DASHBOARD_CHECKS } from "./checks";
 import type { Answer, Dashboard } from "./dashboard";
+import { routesOf, showEveryRoute, statusOfEachRoute } from "./every-route";
 import { type HostName, HOSTS, type RunningHost, startHost } from "./host";
+import { SAAS_CHECKS } from "./module-checks/saas";
 import { PLANTS } from "./plants";
 import { DECODES_PARAMETERS, REQUEST_CHECKS } from "./request-checks";
 
-const CHECKS = [...DASHBOARD_CHECKS, ...REQUEST_CHECKS];
+const CHECKS = [...DASHBOARD_CHECKS, ...REQUEST_CHECKS, ...SAAS_CHECKS];
 const RUNTIME_PACKAGES = ["@antelopejs/core", "@antelopejs/api"];
 
 /** What a published package does not do yet. The check still runs, and its failure is shown without failing the suite. */
@@ -29,14 +31,14 @@ const excuseOf = (host: HostName, check: Check) =>
   NOT_RELEASED.get(`${host} ${check.name}`);
 
 async function failingChecks(
-  host: HostName,
-  dashboard: Dashboard,
+  name: HostName,
+  host: RunningHost,
 ): Promise<string[]> {
   const failed: string[] = [];
   for (const check of CHECKS) {
-    if (excuseOf(host, check)) continue;
+    if (excuseOf(name, check)) continue;
     try {
-      await check.run(dashboard);
+      await check.run(host.dashboard, host.outside);
     } catch {
       failed.push(check.name);
     }
@@ -46,17 +48,31 @@ async function failingChecks(
 
 void describe("the same modules on every host", () => {
   before(async () => {
-    for (const name of HOSTS) running.set(name, await startHost(name));
+    for (const name of HOSTS) {
+      const host = await startHost(name);
+      running.set(name, host);
+      await showEveryRoute(host.dashboard);
+    }
   });
   after(() => Promise.all([...running.values()].map((host) => host.stop())));
 
   for (const name of HOSTS)
     void describe(name, () => {
       for (const check of CHECKS)
-        void it(check.name, { todo: excuseOf(name, check) }, () =>
-          assert.doesNotReject(check.run(hostOf(name).dashboard)),
-        );
+        void it(check.name, { todo: excuseOf(name, check) }, () => {
+          const { dashboard, outside } = hostOf(name);
+          return assert.doesNotReject(check.run(dashboard, outside));
+        });
     });
+
+  void it("lists the same routes on both hosts in the API console", async (test) => {
+    const [antelope, adonis] = await Promise.all([
+      routesOf(hostOf("antelope").dashboard),
+      routesOf(hostOf("adonis").dashboard),
+    ]);
+    test.diagnostic(`${antelope.length} routes compared`);
+    assert.deepEqual(adonis, antelope);
+  });
 
   void it("gives each member the same menu and the same pages on both hosts", async (test) => {
     const { dashboard: antelope } = hostOf("antelope");
@@ -97,6 +113,20 @@ void describe("the same modules on every host", () => {
       body: "LoadModule is not served by this host: change its configuration and restart it",
     });
   });
+
+  for (const who of ["nobody", "outsider", "viewer", "owner"] as const)
+    void it(`every route answers ${who} with the same status on both hosts`, async (test) => {
+      const routes = await routesOf(hostOf("antelope").dashboard);
+      const [antelope, adonis] = await Promise.all([
+        statusOfEachRoute(hostOf("antelope").dashboard, who, routes),
+        statusOfEachRoute(hostOf("adonis").dashboard, who, routes),
+      ]);
+      const refused = antelope.filter((line) => /^40[13] /.test(line));
+      test.diagnostic(
+        `${antelope.length} routes asked, ${refused.length} refused`,
+      );
+      assert.deepEqual(adonis, antelope);
+    });
 });
 
 /** An answer without what a host makes anew each time: its own address and its signed tokens. */
@@ -133,7 +163,7 @@ void describe("a bug planted on purpose fails the suite", () => {
       void it(`${bug}, on ${name}`, async (test) => {
         const host = await startHost(name, edit);
         try {
-          const failed = await failingChecks(name, host.dashboard);
+          const failed = await failingChecks(name, host);
           test.diagnostic(`failed: ${failed.join("; ")}`);
           assert.deepEqual(failed, caughtBy);
         } finally {
