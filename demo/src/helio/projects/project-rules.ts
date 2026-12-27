@@ -1,12 +1,12 @@
 import { HTTPResult, type RequestContext } from "@antelopejs/interface-api";
 import type { DataControllerCallback } from "@antelopejs/interface-data-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { InvoiceModel } from "../finance/database";
 import { QuoteModel } from "../sales/database";
 import { nextNumber } from "../settings/number-pattern";
-import { withBodyDefaults } from "../shared/body-defaults";
 import { helioNow } from "../shared/clock";
 import { isObject, isText, type JsonValue } from "../shared/json";
-import { ProjectModel } from "./database";
+import { type Project, ProjectModel, ProjectTaskModel } from "./database";
 
 /** How a project code is written, as a pattern of `nextNumber`. */
 const CODE_PATTERN = "CH-{SEQ:4}";
@@ -42,13 +42,15 @@ const blank = (value: JsonValue | undefined): boolean =>
   value === null ||
   (isText(value) && value.trim() === "");
 
-/** The `new` route with the code filled in when the body leaves it empty. */
-export function withProjectCode(
-  route: DataControllerCallback,
-): DataControllerCallback {
-  return withBodyDefaults(route, async (body, tenantId) => {
-    if (blank(body.code)) body.code = await nextProjectCode(tenantId);
-  });
+/**
+ * Fills in the code the body of a new project leaves empty. The table's `new`
+ * guard runs it, for a project typed in as for each row of an imported file.
+ */
+export async function fillProjectCode(
+  tenantId: string,
+  body: Partial<Pick<Project, "code">>,
+): Promise<void> {
+  if (blank(body.code)) body.code = await nextProjectCode(tenantId);
 }
 
 /**
@@ -180,5 +182,38 @@ export async function assertQuoteOfCustomer(
       message: "$helio.projects.rules.quoteOfOtherCustomer",
       field: "quote",
     });
+  }
+}
+
+/**
+ * Refuses (409) to delete a project an invoice was issued for: the invoice stays
+ * in the books, and must keep the project it bills.
+ */
+export async function assertNotInvoiced(
+  tenantId: string,
+  projectIds: string[],
+): Promise<void> {
+  const invoices = await GetModel(InvoiceModel, tenantId).getBy(
+    "project",
+    ...projectIds,
+  );
+  if (invoices.some(({ status }) => status !== "draft"))
+    throw new HTTPResult(409, { message: "$helio.projects.rules.invoiced" });
+}
+
+/**
+ * Deletes the tasks of the projects among `projectIds` that are gone. A project
+ * whose status refused the deletion is still stored, and keeps its tasks.
+ */
+export async function deleteTasksOfDeleted(
+  tenantId: string,
+  projectIds: string[],
+): Promise<void> {
+  const projects = GetModel(ProjectModel, tenantId);
+  const tasks = GetModel(ProjectTaskModel, tenantId);
+  for (const id of projectIds) {
+    if (await projects.get(id)) continue;
+    const orphans = await tasks.getBy("project", id);
+    await Promise.all(orphans.map((task) => tasks.delete(task._id)));
   }
 }
