@@ -166,6 +166,11 @@ runs in production, even with the `NODE_ENV=development` of a copied `.env`, so
 replace the development secrets of `.env` before you copy it. To run it in another mode, set
 `NODE_ENV` in the environment.
 
+Set `FILE_STORAGE_PATH` to an absolute path outside `build/`, on a persistent disk.
+Uploaded files are stored there, and `pnpm build` deletes `build/`. A production
+server refuses to start without an absolute path. In development, files go to
+`.antelope/file-storage` when it is empty.
+
 ## Documentation
 
 - [Run the DMS inside AdonisJS](https://dms.antelopejs.com/docs/getting-started/adonisjs):

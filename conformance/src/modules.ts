@@ -15,9 +15,11 @@ const Environment = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
   /** The local server that receives the mail. */
   SMTP_PORT: z.coerce.number(),
-  /** The folder of the files the modules write: uploads and translations. */
-  CONFORMANCE_FILES: z.string().min(1),
-  /** Where a browser uploads and reads those files: the host, or the dashboard that passes them on. */
+  /** The folder of the texts the translations module writes. */
+  CONFORMANCE_TRANSLATIONS: z.string().min(1),
+  /** The folder of the uploaded files. */
+  FILE_STORAGE_PATH: z.string().min(1),
+  /** Where a browser uploads and reads them: the host, or the dashboard that passes them on. */
   CONFORMANCE_FILES_URL: z.string().min(1),
 });
 
@@ -41,7 +43,7 @@ export function conformanceModules(): ModuleEntries {
     "@antelopejs/dms-lang": {
       config: {
         editable: true,
-        workspacesDir: path.join(env.CONFORMANCE_FILES, "translations"),
+        workspacesDir: env.CONFORMANCE_TRANSLATIONS,
       },
     },
     "@antelopejs/dms-mailing": {},
@@ -65,7 +67,7 @@ export function conformanceModules(): ModuleEntries {
     "@antelopejs/auth-jwt": { config: { secret: env.DMS_JWT_SECRET } },
     "@antelopejs/file-storage-local": {
       config: {
-        storagePath: path.join(env.CONFORMANCE_FILES, "uploads"),
+        storagePath: env.FILE_STORAGE_PATH,
         baseUrl: env.CONFORMANCE_FILES_URL,
       },
     },

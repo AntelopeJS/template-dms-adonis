@@ -57,7 +57,7 @@ const dmsConfig = {
     '@antelopejs/auth-jwt': { config: { secret: env.get('DMS_JWT_SECRET') } },
     '@antelopejs/file-storage-local': {
       config: {
-        storagePath: '.antelope/file-storage',
+        storagePath: env.get('FILE_STORAGE_PATH'),
         baseUrl: env.get('DMS_API_BASE_URL'),
         defaultVisibility: 'private',
         stagingExpiration: 24 * 60 * 60,

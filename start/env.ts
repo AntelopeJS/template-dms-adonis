@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import { Env } from '@adonisjs/core/env'
 
 /** Every development secret `.env.example` publishes contains it. */
@@ -23,6 +24,19 @@ function cookieSecure(name: string, value?: string) {
     )
   }
   return value
+}
+
+/**
+ * `FILE_STORAGE_PATH`. Production requires an absolute path: a relative one falls inside `build/`,
+ * which `pnpm build` deletes with the uploaded files.
+ */
+function fileStoragePath(name: string, value?: string) {
+  if (process.env.NODE_ENV === 'production' && !isAbsolute(value ?? '')) {
+    throw new Error(
+      `Set "${name}" to an absolute path outside build/: "pnpm build" deletes build/ and every file uploaded there`
+    )
+  }
+  return value || '.antelope/file-storage'
 }
 
 /**
@@ -60,6 +74,9 @@ export default await Env.create(new URL('../', import.meta.url), {
    * instead, so set it to create the administrator.
    */
   DMS_SETUP_TOKEN: Env.schema.string.optional(),
+
+  /** The directory uploaded files are stored in. */
+  FILE_STORAGE_PATH: fileStoragePath,
 
   /**
    * The SMTP server that sends the mail. Without `SMTP_HOST`, every mail goes to a temporary

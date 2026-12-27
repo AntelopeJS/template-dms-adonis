@@ -113,7 +113,8 @@ export async function startHost(
     MONGODB_DATABASE: database,
     [PASSWORD_VARIABLE]: password,
     SMTP_PORT: String(await inbox.open()),
-    CONFORMANCE_FILES: files,
+    CONFORMANCE_TRANSLATIONS: path.join(files, "translations"),
+    FILE_STORAGE_PATH: path.join(files, "uploads"),
     CONFORMANCE_FILES_URL: localUrl(port),
     ...(plant && { [PLANT_VARIABLE]: JSON.stringify(plant) }),
   };
