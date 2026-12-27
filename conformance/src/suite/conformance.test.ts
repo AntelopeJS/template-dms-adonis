@@ -4,11 +4,11 @@ import { type Check, DASHBOARD_CHECKS } from "./checks";
 import type { Answer, Dashboard } from "./dashboard";
 import { routesOf, showEveryRoute, statusOfEachRoute } from "./every-route";
 import { type HostName, HOSTS, type RunningHost, startHost } from "./host";
-import { SAAS_CHECKS } from "./module-checks/saas";
+import { MODULE_CHECKS } from "./module-checks";
 import { PLANTS } from "./plants";
 import { DECODES_PARAMETERS, REQUEST_CHECKS } from "./request-checks";
 
-const CHECKS = [...DASHBOARD_CHECKS, ...REQUEST_CHECKS, ...SAAS_CHECKS];
+const DMS_CHECKS = [...DASHBOARD_CHECKS, ...REQUEST_CHECKS];
 const RUNTIME_PACKAGES = ["@antelopejs/core", "@antelopejs/api"];
 
 /** What a published package does not do yet. The check still runs, and its failure is shown without failing the suite. */
@@ -19,12 +19,22 @@ const NOT_RELEASED = new Map([
   ],
 ]);
 
-const running = new Map<HostName, RunningHost>();
-
-function hostOf(name: HostName): RunningHost {
-  const host = running.get(name);
-  if (!host) throw new Error(`${name} is not running`);
-  return host;
+/** Runs both hosts for the tests of the `describe` it is called in, and returns how to reach each. */
+function runBothHosts(): (name: HostName) => RunningHost {
+  const running = new Map<HostName, RunningHost>();
+  before(async () => {
+    for (const name of HOSTS) {
+      const host = await startHost(name);
+      running.set(name, host);
+      await showEveryRoute(host.dashboard);
+    }
+  });
+  after(() => Promise.all([...running.values()].map((host) => host.stop())));
+  return (name) => {
+    const host = running.get(name);
+    if (!host) throw new Error(`${name} is not running`);
+    return host;
+  };
 }
 
 const excuseOf = (host: HostName, check: Check) =>
@@ -35,7 +45,7 @@ async function failingChecks(
   host: RunningHost,
 ): Promise<string[]> {
   const failed: string[] = [];
-  for (const check of CHECKS) {
+  for (const check of [...DMS_CHECKS, ...MODULE_CHECKS]) {
     if (excuseOf(name, check)) continue;
     try {
       await check.run(host.dashboard, host.outside);
@@ -47,23 +57,17 @@ async function failingChecks(
 }
 
 void describe("the same modules on every host", () => {
-  before(async () => {
-    for (const name of HOSTS) {
-      const host = await startHost(name);
-      running.set(name, host);
-      await showEveryRoute(host.dashboard);
-    }
-  });
-  after(() => Promise.all([...running.values()].map((host) => host.stop())));
+  const hostOf = runBothHosts();
+  const runEach = (name: HostName, checks: Check[]) => {
+    for (const check of checks)
+      void it(check.name, { todo: excuseOf(name, check) }, () => {
+        const { dashboard, outside } = hostOf(name);
+        return assert.doesNotReject(check.run(dashboard, outside));
+      });
+  };
 
   for (const name of HOSTS)
-    void describe(name, () => {
-      for (const check of CHECKS)
-        void it(check.name, { todo: excuseOf(name, check) }, () => {
-          const { dashboard, outside } = hostOf(name);
-          return assert.doesNotReject(check.run(dashboard, outside));
-        });
-    });
+    void describe(name, () => runEach(name, DMS_CHECKS));
 
   void it("lists the same routes on both hosts in the API console", async (test) => {
     const [antelope, adonis] = await Promise.all([
@@ -114,8 +118,14 @@ void describe("the same modules on every host", () => {
     });
   });
 
+  for (const name of HOSTS)
+    void describe(`each module on ${name}`, () => runEach(name, MODULE_CHECKS));
+});
+
+void describe("every route of every module", () => {
+  const hostOf = runBothHosts();
   for (const who of ["nobody", "outsider", "viewer", "owner"] as const)
-    void it(`every route answers ${who} with the same status on both hosts`, async (test) => {
+    void it(`${who} gets the same status on both hosts`, async (test) => {
       const routes = await routesOf(hostOf("antelope").dashboard);
       const [antelope, adonis] = await Promise.all([
         statusOfEachRoute(hostOf("antelope").dashboard, who, routes),

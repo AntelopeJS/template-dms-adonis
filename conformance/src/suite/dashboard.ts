@@ -61,7 +61,7 @@ export interface Answer {
   body: unknown;
 }
 
-interface Call {
+export interface Call {
   method?: string;
   token?: string;
   body?: unknown;

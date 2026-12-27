@@ -114,7 +114,35 @@ export const PLANTS: Plant[] = [
         },
       ],
     ],
-    caughtBy: [GUARDS_CLASS],
+    caughtBy: [
+      GUARDS_CLASS,
+      "automation: answers the webhook of a procedure while it is on, and keeps the run",
+      "database: shows the rows of a table to the owner alone",
+    ],
+  },
+  {
+    bug: "CORS answers before a module may",
+    edits: [
+      [
+        "adonis",
+        {
+          file: "/host/dist/routing/http-routes.js",
+          find: "priority: interface_api_1.HandlerPriority.HIGHEST,",
+          replace: "priority: interface_api_1.HandlerPriority.HIGHEST - 2,",
+        },
+      ],
+      [
+        "antelope",
+        {
+          file: "/api/dist/middlewares/cors.js",
+          find: '"any", "/", interface_api_1.HandlerPriority.HIGHEST)',
+          replace: '"any", "/", interface_api_1.HandlerPriority.HIGHEST - 2)',
+        },
+      ],
+    ],
+    caughtBy: [
+      "lang: serves the texts the owner writes to a page of any origin",
+    ],
   },
   {
     bug: "a prefix that answers does not stop the request",
