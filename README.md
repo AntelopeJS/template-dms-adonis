@@ -114,6 +114,25 @@ development secrets of `.env`: before you deploy, give `DMS_JWT_SECRET`,
 `DMS_HTML_RENDER_SECRET`, `DMS_BOOTSTRAP_SECRET` and `DMS_SESSION_SECRET` each a
 value of its own, such as the output of `openssl rand -hex 32`.
 
+The dashboard proves its calls to the DMS with a secret that `antelope.config.ts`
+computes from `DMS_JWT_SECRET`. If the dashboard runs without that variable, on a
+server of its own, give it the computed value. Otherwise a user who changes their
+password or signs out their other sessions is signed out too, and sign-in with
+GitHub or Google fails:
+
+```bash
+DMS_OAUTH_RELAY_SECRET=$(printf %s oauth-relay | openssl dgst -sha256 -hmac "<DMS_JWT_SECRET>" -r | cut -d' ' -f1)
+```
+
+To give the DMS the address of each visitor, add `trustedProxies: 1` to the
+`auth` of `@antelopejs/dms` in `providers/antelope_provider.ts`, and let only the
+dashboard reach the DMS API. The 1 stands for the dashboard. Without this, the DMS
+sees all visitors at the address of the dashboard.
+[Client address behind proxies](https://dms.antelopejs.com/docs/shipping/configuration#client-address-behind-proxies)
+covers the proxies in front of the dashboard, and other setups. Behind Cloudflare,
+also set `DMS_COUNTRY_HEADER=CF-IPCountry` for the dashboard, so that a sign-in
+from a new country sends an alert.
+
 The `STRIPE_*` placeholders of `.env` boot `dms-saas` and let you browse every
 page, in production too. Real keys are only needed for its billing flows.
 
