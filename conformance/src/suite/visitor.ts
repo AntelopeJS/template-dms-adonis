@@ -14,18 +14,23 @@ export interface PageView {
 /** The page has settled when it has asked for nothing during this time. */
 const QUIET_MS = 700;
 const SETTLE_TIMEOUT_MS = 20_000;
+/** The dashboard marks the page when its script has taken over. A page that is quiet before then has not started. */
+const READY = "html[data-dms-ready]";
 /** A connection that stays open, so it never counts as an answer the page waits for. */
 const REALTIME = "/api/realtime/";
+/** The dashboard reads the menu again when its realtime connection opens, which may be after the page has settled. */
+const MENU = "/dms/sitelayout";
 
 /**
- * What differs between two runs of the same host: identifiers, times and
- * durations. Where a module comes from differs between the hosts, as
- * `host/HOST.md` says.
+ * What differs between two runs of the same host: identifiers, times,
+ * durations, and the rows stored, which grow with each logged request. Where a
+ * module comes from differs between the hosts, as `host/HOST.md` says.
  */
 const VOLATILE: Array<[pattern: RegExp, name: string]> = [
   [/\b[0-9a-f]{24}\b/g, "<id>"],
   [/\b\d{1,2}:\d{2}(?::\d{2}(?:\.\d{3})?)?(?:\s?[AP]M)?\b/g, "<time>"],
   [/\b\d+(?:\.\d+)? ms\b/g, "<duration>"],
+  [/\b\d+ rows\b/g, "<rows>"],
   [/^(?:npm|Local)$/gm, "<source>"],
   [
     /\b\d+ (?:s|seconds?|minutes?) ago\b|\bjust now\b|\bnow\b/gi,
@@ -99,14 +104,16 @@ export class Visitor {
     });
     page.on("response", (response) => {
       const url = response.url();
-      if (isCounted(url) && /\/(?:api|dms|auth)\//.test(url))
-        calls.add(callOf(response));
+      if (!isCounted(url) || url.endsWith(MENU)) return;
+      if (/\/(?:api|dms|auth)\//.test(url)) calls.add(callOf(response));
     });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
     await page.goto(this.origin + address);
+    await page.locator(READY).waitFor({ state: "attached" });
+    quietSince = Date.now();
     const deadline = Date.now() + SETTLE_TIMEOUT_MS;
     while (waiting > 0 || Date.now() - quietSince < QUIET_MS) {
       if (Date.now() > deadline) {

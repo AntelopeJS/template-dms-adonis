@@ -114,6 +114,7 @@ export async function startHost(
     [PASSWORD_VARIABLE]: password,
     SMTP_PORT: String(await inbox.open()),
     CONFORMANCE_FILES: files,
+    CONFORMANCE_FILES_URL: localUrl(port),
     ...(plant && { [PLANT_VARIABLE]: JSON.stringify(plant) }),
   };
   const host = new ServerProcess(

@@ -17,6 +17,8 @@ const Environment = z.object({
   SMTP_PORT: z.coerce.number(),
   /** The folder of the files the modules write: uploads and translations. */
   CONFORMANCE_FILES: z.string().min(1),
+  /** Where a browser uploads and reads those files: the host, or the dashboard that passes them on. */
+  CONFORMANCE_FILES_URL: z.string().min(1),
 });
 
 /** The modules both hosts run, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. */
@@ -64,7 +66,7 @@ export function conformanceModules(): ModuleEntries {
     "@antelopejs/file-storage-local": {
       config: {
         storagePath: path.join(env.CONFORMANCE_FILES, "uploads"),
-        baseUrl: env.DMS_API_BASE_URL,
+        baseUrl: env.CONFORMANCE_FILES_URL,
       },
     },
     "@antelopejs/nodemailer": {
