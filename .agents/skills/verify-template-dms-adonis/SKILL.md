@@ -49,7 +49,7 @@ The workflow `ci.yml` runs these. Read their results on your pull request, and r
 
 - `ci / Node .nvmrc`: `pnpm run checks` (typecheck, lint, format, knip, size, suppressions, sync) and the README check, on Linux.
 - `ci / Test .nvmrc`: `pnpm test`, every app, demo and frontend test, beside the MongoDB of `.github/compose.yml`. The queue retries a failed test once.
-- `ci / Extra .nvmrc 1/5` to `5/5`: every template journey on Linux, outside the fast tier of a pull request. The journeys start `node ace serve` in a scaffolded project and query `/dms/info`, `/` and the DMS API. The last shard typechecks them, runs `pnpm demo:check` (`demo/` against template-dms-demo `main`) and `pnpm build`.
+- `ci / Extra .nvmrc 1/6` to `6/6`: every template journey on Linux, outside the fast tier of a pull request. The journeys start `node ace serve` in a scaffolded project and query `/dms/info`, `/` and the DMS API. The last shard typechecks them, runs `pnpm demo:check` (`demo/` against template-dms-demo `main`) and `pnpm build`.
 - The nightly tier: the Windows jobs and `ci / Stress`.
 - `ci / checks` fails when a job of `ci` failed.
 
