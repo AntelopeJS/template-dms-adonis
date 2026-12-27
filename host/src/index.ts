@@ -22,9 +22,7 @@ export interface HostOptions {
 
 /** AntelopeJS modules inside a server of another framework. The server hands them the requests; they open no port. */
 export interface HostedModules {
-  /** The addresses they answer, for the server's router: `:name` for a parameter, `*` for the rest of a path. */
-  addresses(): string[];
-  /** Whether one of them answers this request. */
+  /** Whether one of them answers this address now. They add and remove addresses while they run. */
   serves(request: IncomingMessage): boolean;
   /** Answers a request whose body nobody has read. Never rejects. */
   serve(request: IncomingMessage, response: ServerResponse): Promise<void>;
@@ -56,7 +54,6 @@ export async function startModules(
   });
   await modules.start();
   return {
-    addresses: () => http.table.addresses(),
     serves: (request) => http.serves(request),
     serve: (request, response) => http.serve(request, response),
     async stop() {

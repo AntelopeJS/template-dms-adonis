@@ -191,6 +191,20 @@ export const REQUEST_CHECKS: Check[] = [
     },
   },
   {
+    name: "answers a route added while it runs, until the module removes it",
+    async run(dashboard) {
+      const callHook = async () => {
+        const answer = dashboard.call("/hooks/probe", { method: "POST" });
+        return (await answer).status;
+      };
+      assert.equal(await callHook(), 404);
+      await dashboard.call("/probe/hook", { method: "PUT" });
+      assert.equal(await callHook(), 200);
+      await dashboard.call("/probe/hook", { method: "DELETE" });
+      assert.equal(await callHook(), 404);
+    },
+  },
+  {
     name: "tells a module what runs around it, and in which order it started",
     async run(dashboard) {
       const { body } = await dashboard.call("/probe/host");

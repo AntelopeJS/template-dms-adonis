@@ -21,8 +21,8 @@ await test('serve-structure', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
-    const server = await serve(project.dir, ports)
+    const port = await writeEnv(project.dir, mongo)
+    const server = await serve(project.dir, port)
     try {
       const home = await getJson(`${server.url}/`)
       assert.equal(home.status, 200)
@@ -30,13 +30,12 @@ await test('serve-structure', async (t) => {
       assert.equal(home.json.host, 'adonisjs')
       const dms = home.json.dms
       assert.ok(isRecord(dms))
-      assert.equal(dms.running, true)
       const modules = dms.modules
       assert.ok(isStringArray(modules), '/ lists the module names')
       assert.deepEqual(
         EXPECTED_MODULES.filter((name) => !modules.includes(name)),
         [],
-        'every module of the provider is loaded'
+        'every module of the configuration is listed'
       )
 
       const info = await getJson(`${server.url}/dms/info`)
@@ -59,7 +58,10 @@ await test('serve-structure', async (t) => {
 
       const names = await collections(mongo, DEFAULT_DATABASE)
       assert.ok(names.includes('dms-core__users'), 'the DMS users collection exists')
-      assert.ok(names.includes('__antelope_instances'), 'the runtime registered its instance')
+      assert.ok(
+        names.includes('__antelope_instances'),
+        'the database module registered its instance'
+      )
     } finally {
       assert.equal(await server.stop(), true, 'SIGINT ended the server')
     }
@@ -70,8 +72,8 @@ await test('not-found', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
-    await withServer(project.dir, ports, async (server) => {
+    const port = await writeEnv(project.dir, mongo)
+    await withServer(project.dir, port, async (server) => {
       const missing = await fetch(`${server.url}/nope`)
       assert.equal(missing.status, 404, 'unknown route')
       const wrong = await fetch(`${server.url}/dms/info`, { method: 'POST', body: '{}' })
@@ -84,13 +86,13 @@ await test('serve-hmr', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
-    const server = await serve(project.dir, ports, [...DEV_SERVER, '--hmr'])
+    const port = await writeEnv(project.dir, mongo)
+    const server = await serve(project.dir, port, [...DEV_SERVER, '--hmr'])
     let stopped = false
     try {
-      const home = await getJson(`${server.url}/`)
-      assert.ok(isRecord(home.json) && isRecord(home.json.dms))
-      assert.equal(home.json.dms.running, true)
+      const menu = await fetch(`${server.url}/dms/sitelayout`)
+      await menu.body?.cancel()
+      assert.equal(menu.status, 200)
       stopped = true
       assert.equal(await server.stop(), true, 'SIGINT ended the server')
       await assert.rejects(fetch(`${server.url}/`), 'the port is closed after the stop')

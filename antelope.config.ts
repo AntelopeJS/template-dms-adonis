@@ -42,8 +42,8 @@ if (jwtSecret) {
  * module listed here. It lists every dependency that ships one (`dmsFrontend` in its
  * `package.json`), so a DMS module added with `pnpm add` reaches the dashboard after
  * `pnpm frontend:build`, and the demo module in `demo/`. A module whose frontend reads its config
- * gets the public options the runtime gets, read from `.env`. The modules the application runs are in
- * `providers/antelope_provider.ts`.
+ * gets the public options the application gives it, read from `.env`. The modules the application
+ * runs are in `config/dms.ts`.
  */
 export default {
   name: 'template-dms-adonis',

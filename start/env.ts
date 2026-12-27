@@ -39,12 +39,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   MONGODB_URL: Env.schema.string(),
   MONGODB_DATABASE: Env.schema.string(),
 
-  DMS_API_HOST: Env.schema.string(),
-  DMS_API_PORT: Env.schema.number(),
-  /**
-   * The origin browsers reach the DMS API at. `@antelopejs/api` requires it as `publicBaseUrl`
-   * outside development; the provider passes `dev` to the runtime in development.
-   */
+  /** The origin browsers and the dashboard reach this server at: the DMS answers on its port. */
   DMS_API_BASE_URL: Env.schema.string(),
   DMS_CLIENT_BASE_URL: Env.schema.string(),
   DMS_JWT_SECRET: secret,

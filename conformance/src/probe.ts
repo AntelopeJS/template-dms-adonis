@@ -1,6 +1,7 @@
 import {
   Context,
   Controller,
+  Delete,
   Get,
   HandlerPriority,
   HTTPResult,
@@ -12,7 +13,9 @@ import {
   Prefix,
   Put,
   RawBody,
+  RegisterRoute,
   type RequestContext,
+  routesProxy,
   WriteStream,
 } from "@antelopejs/interface-api";
 import {
@@ -47,6 +50,23 @@ export function watchLifecycle(): void {
   Events.ModulesStarted.register(() => void lifecycle.push("ModulesStarted"));
   provided.database = hasProvider("database");
   provided.redis = hasProvider("redis");
+}
+
+/** The address `/hook` opens and closes, the way an automation does with its webhook. */
+let hook: string | undefined;
+
+function openHook(): void {
+  hook = String(
+    RegisterRoute({
+      mode: "handler",
+      method: "post",
+      location: "/hooks/probe",
+      controller: Probe,
+      properties: {},
+      parameters: [],
+      callback: () => ({ isReceived: true }),
+    }),
+  );
 }
 
 /**
@@ -109,6 +129,18 @@ export class Probe extends Controller("/probe") {
   async slow() {
     await sleep(SLOW_MS);
     return { isFinished: true };
+  }
+
+  @Put("/hook")
+  open() {
+    openHook();
+    return { isOpen: true };
+  }
+
+  @Delete("/hook")
+  close() {
+    if (hook !== undefined) routesProxy.unregister(hook);
+    return { isOpen: false };
   }
 
   @Get("/around/stopped")

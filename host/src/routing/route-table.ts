@@ -3,7 +3,7 @@ import {
   type RegisteredRouteHandler,
   type RouteHandler,
 } from "@antelopejs/interface-api";
-import { type RouteMatch, RouteTree, segmentsOf } from "./route-tree";
+import { type RouteMatch, RouteTree } from "./route-tree";
 
 export type AroundMode = "prefix" | "postfix" | "monitor";
 
@@ -43,19 +43,6 @@ function decoded({ route, parameters }: RouteMatch): RouteMatch {
 const priorityOf = ({ route }: RouteMatch) =>
   route.handler.priority ?? HandlerPriority.NORMAL;
 
-/** The address a web framework mounts a route at: `:name` for a segment that holds a parameter, `*` for the rest of a path. */
-function mountAddress(location: string): string {
-  const segments: string[] = [];
-  for (const segment of segmentsOf(location)) {
-    if (segment.startsWith("::")) {
-      segments.push("*");
-      break;
-    }
-    segments.push(/:[a-z\d]+/i.exec(segment)?.[0] ?? segment);
-  }
-  return `/${segments.join("/")}`;
-}
-
 /** The routes the modules registered, by mode and method. */
 export class RouteTable {
   private readonly trees = new Map<string, RouteTree>();
@@ -82,14 +69,12 @@ export class RouteTable {
     this.registered.delete(id);
   }
 
-  /** Every address the table answers now, for a framework that mounts them one by one. */
-  addresses(): string[] {
-    const locations = [...this.registered.values()].flatMap(({ route }) =>
-      route.handler.mode === "handler"
-        ? [mountAddress(route.handler.location)]
-        : [],
+  /** Whether a route answers this path, for any method: an `OPTIONS` or a method nobody registered has an answer too. */
+  answers(path: string[]): boolean {
+    return [...this.trees].some(
+      ([key, tree]) =>
+        key.startsWith("handler ") && !tree.match(path).next().done,
     );
-    return [...new Set(locations)];
   }
 
   private find(method: string, path: string[]): RouteMatch | undefined {

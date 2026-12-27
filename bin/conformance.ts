@@ -1,6 +1,6 @@
 await import('reflect-metadata')
 const { Ignitor, prettyPrintError } = await import('@adonisjs/core/ignitor')
-const { conformanceModules } = await import('dms-conformance/modules')
+const { conformanceModules } = await import('../conformance/dist/modules.js')
 
 const APP_ROOT = new URL('../', import.meta.url)
 

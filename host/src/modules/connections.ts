@@ -67,7 +67,7 @@ function interfacesOf({
   );
 }
 
-/** A module that reaches another copy of an interface than its provider waits for ever. */
+/** Code that calls another copy of an interface than its provider waits for ever. */
 function assertSameCopy(
   name: string,
   { folder }: ModulePackage,
@@ -80,11 +80,13 @@ function assertSameCopy(
 /**
  * Tells each module which of its interfaces have a provider, as
  * `GetInterfaceInstances` reports it, and settles those that have none: a
- * required interface fails the start, an optional one rejects its calls.
+ * required interface fails the start, an optional one rejects its calls. The
+ * application in `projectFolder` must reach the same copies as the modules.
  */
 export function connect(
   packages: ReadonlyMap<string, ModulePackage>,
   providers: Providers,
+  projectFolder: string,
 ): void {
   const known = new Map<string, ModulePackage>();
   for (const [id, module] of packages) {
@@ -101,6 +103,9 @@ export function connect(
         throw new Error(`${id} needs a module that implements ${name}`);
     }
   }
-  for (const [name, declared] of known)
+  for (const [name, declared] of known) {
+    const own = installedPackage(name, projectFolder);
+    assertSameCopy(name, own ?? declared, declared);
     if (!providers.has(name)) rejectCalls(name, loadMain(declared, Exports));
+  }
 }

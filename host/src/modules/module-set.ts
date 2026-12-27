@@ -63,6 +63,17 @@ const HOST = {
 /** How long the modules may finish their work before they stop, as on AntelopeJS. */
 const DRAIN_TIMEOUT_MS = 5000;
 
+/** Waits for every step, so nothing still runs when a failure is reported. */
+async function settleAll(steps: Array<Promise<void>>): Promise<void> {
+  const errors: unknown[] = [];
+  await Promise.all(
+    steps.map((step) => step.catch((error: unknown) => errors.push(error))),
+  );
+  if (errors.length > 1)
+    throw new AggregateError(errors, "Several modules failed to start");
+  if (errors.length === 1) throw errors[0];
+}
+
 /** Each module after the modules that implement what it imports. */
 function providersFirst(
   modules: ReadonlyMap<string, HostedModule>,
@@ -137,7 +148,10 @@ export class ModuleSet {
   /** The loaded ones, each after the modules it calls. */
   private loaded: HostedModule[] = [];
 
-  constructor(entries: ModuleEntries, projectFolder: string) {
+  constructor(
+    entries: ModuleEntries,
+    private readonly projectFolder: string,
+  ) {
     this.modules = new Map(
       Object.entries({ ...HOST, ...entries }).map(([id, entry]) => [
         id,
@@ -176,7 +190,7 @@ export class ModuleSet {
   private load(): void {
     const providers = providersOf(this.modules);
     resolveAliases([...this.modules.values()]);
-    connect(this.modules, providers);
+    connect(this.modules, providers, this.projectFolder);
     for (const module of providersFirst(this.modules, providers)) {
       module.lifecycle = RunWithModuleContext({ module: module.id }, () =>
         loadMain(module, Lifecycle),
@@ -188,14 +202,14 @@ export class ModuleSet {
 
   private async bringUp(): Promise<void> {
     this.load();
-    await Promise.all(
+    await settleAll(
       this.loaded.map(async (module) => {
         module.status = "constructed";
         await run(module, "construct");
         Events.ModuleConstructed.emit(module.id);
       }),
     );
-    await Promise.all(
+    await settleAll(
       this.loaded.map(async (module) => {
         await run(module, "start");
         module.status = "active";

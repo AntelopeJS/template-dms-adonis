@@ -25,7 +25,6 @@ test.group('MongoDB unreachable', () => {
         NODE_ENV: 'development',
         MONGODB_URL: 'mongodb://127.0.0.1:1',
         PORT: '0',
-        DMS_API_PORT: '0',
       },
     })
     try {

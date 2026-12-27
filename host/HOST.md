@@ -4,13 +4,13 @@ The DMS is a set of AntelopeJS modules. A host is the process that runs them. An
 
 A module never names its host. It asks for five things through `@antelopejs/interface-api` and `@antelopejs/interface-core`, and `src/contract.ts` answers them.
 
-| Part                | What the modules ask                                                            | AntelopeJS answers with | AdonisJS answers with                       |
-| ------------------- | ------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------- |
-| Routes              | Register and remove an address, read and replace the CORS origins               | `@antelopejs/api`       | `src/routing`, behind AdonisJS's own router |
-| Start and stop      | Five steps per module, and the events around them                               | `@antelopejs/core`      | `src/modules`                               |
-| Configuration       | One object per module, given to `construct`                                     | `antelope.config.ts`    | `config/dms.ts`                             |
-| Realtime            | A response that stays open                                                      | The API server's stream | The stream of the Node response             |
-| Runtime information | Development or production, the project folder, the modules that run, the logger | `@antelopejs/core`      | The AdonisJS application and its logger     |
+| Part                | What the modules ask                                                            | AntelopeJS answers with | AdonisJS answers with                   |
+| ------------------- | ------------------------------------------------------------------------------- | ----------------------- | --------------------------------------- |
+| Routes              | Register and remove an address, read and replace the CORS origins               | `@antelopejs/api`       | `src/routing`, on AdonisJS's own port   |
+| Start and stop      | Five steps per module, and the events around them                               | `@antelopejs/core`      | `src/modules`                           |
+| Configuration       | One object per module, given to `construct`                                     | `antelope.config.ts`    | `config/dms.ts`                         |
+| Realtime            | A response that stays open                                                      | The API server's stream | The stream of the Node response         |
+| Runtime information | Development or production, the project folder, the modules that run, the logger | `@antelopejs/core`      | The AdonisJS application and its logger |
 
 `conformance/` runs the same modules on both hosts and compares the answers.
 
@@ -19,13 +19,14 @@ A module never names its host. It asks for five things through `@antelopejs/inte
 - The path is matched segment by segment, as it was sent. A fixed segment wins over a parameter, and a parameter wins over `::rest`.
 - Each path parameter is decoded once, after the segments matched. An encoded `/` stays inside its parameter. A malformed escape, such as `%E9`, reaches the route as sent.
 - The route reads the body itself. A framework that parses bodies must hand over the request before its parser runs.
+- Modules add and remove routes while they run, such as the webhook of an automation. The framework asks `serves()` for each request. It cannot copy the addresses once at start.
 - `prefix` routes run before the handler, from the highest priority down, and one that answers ends the request. `postfix` routes run after it. `monitor` routes see a copy of every answer, a 404 included, and change nothing.
 - A thrown `HTTPResult` is the answer. A `SyntaxError` while a parameter is read is a 400. Any other error is a 500.
 - `HEAD` runs the `GET` route and sends no body.
 
 ## Modules start and stop together
 
-1. The host loads each module after the modules it calls. It refuses to start when a required interface has no module that implements it, and when an interface package is installed twice. Calls to an optional interface without a provider fail at once.
+1. The host loads each module after the modules it calls. It refuses to start when a required interface has no module that implements it, and when an interface package is installed twice, by the modules or by the application. Calls to an optional interface without a provider fail at once.
 2. Every `construct` runs with the module's configuration, then every `start`, then `ModulesStarted` is sent. When a module fails, those already up are stopped and the start fails.
 3. On stop, new requests get a 503 and `ModulesStopping` is sent. The running requests and each module's `drain` have 5 seconds together.
 4. Each `stop` and then each `destroy` runs, a module before the ones it calls. One that fails is logged and holds none of the others back.

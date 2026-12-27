@@ -85,11 +85,6 @@ await test('docs-commands', () => {
     curled.map(() => port('PORT') ?? ''),
     'the curl port is the AdonisJS port of .env.example'
   )
-  assert.match(
-    readme,
-    new RegExp(`localhost:${port('DMS_API_PORT')}\\b`),
-    'the README names the DMS API port of .env.example'
-  )
 
   const compatibility =
     readme.split(/^## /m).find((section) => section.startsWith('Compatibility\n')) ?? ''

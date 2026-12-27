@@ -53,12 +53,14 @@ export function installedPackage(
 export const packageIn = (folder: string): ModulePackage =>
   readPackage(path.join(folder, "package.json"));
 
-/** Loads what a package exports, the way its own code would, and reads it with `schema`. */
+/** The hot reload of AdonisJS refuses a file that a file it has not seen requires, so this one does. */
+const load = createRequire(__filename);
+
+/** Loads what a package exports and reads it with `schema`. */
 export function loadMain<Main>(
   { folder, manifest }: ModulePackage,
   schema: z.ZodType<Main>,
 ): Main {
-  const load = createRequire(path.join(folder, "package.json"));
   return schema.parse(load(path.join(folder, manifest.main)));
 }
 

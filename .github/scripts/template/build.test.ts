@@ -8,8 +8,6 @@ import {
   commandEnv,
   copyProject,
   freePort,
-  getJson,
-  isRecord,
   killGroup,
   mustRun,
   run,
@@ -24,10 +22,10 @@ await test('production-server', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
+    const port = await writeEnv(project.dir, mongo)
     await mustRun('pnpm', ['build'], { cwd: project.dir })
     const build = join(project.dir, 'build')
-    await mustRun('pnpm', ['install', '--prod', '--ignore-workspace', '--ignore-scripts'], {
+    await mustRun('pnpm', ['install', '--prod', '--frozen-lockfile', '--ignore-scripts'], {
       cwd: build,
     })
     await mustRun('cp', ['../.env', '.env'], { cwd: build })
@@ -44,12 +42,12 @@ await test('production-server', async (t) => {
     })
     await withServer(
       build,
-      ports,
+      port,
       async (server) => {
-        const home = await getJson(`${server.url}/`)
-        assert.ok(isRecord(home.json) && isRecord(home.json.dms), 'the home route reports the DMS')
-        assert.equal(home.json.dms.running, true, 'the built server runs the DMS')
-        const reload = await fetch(`http://localhost:${ports.api}/dms/dev/reload`)
+        const menu = await fetch(`${server.url}/dms/sitelayout`)
+        await menu.body?.cancel()
+        assert.equal(menu.status, 200, 'the built server runs the DMS')
+        const reload = await fetch(`${server.url}/dms/dev/reload`)
         await reload.body?.cancel()
         assert.equal(reload.status, 404, 'the built server has no development route')
       },
@@ -63,8 +61,8 @@ await test('dashboard', async (t) => {
   t.after(() => project.remove())
   const token = 'template-test-dashboard-setup-token'
   await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo, { DMS_SETUP_TOKEN: token })
-    await withServer(project.dir, ports, async () => {
+    const serverPort = await writeEnv(project.dir, mongo, { DMS_SETUP_TOKEN: token })
+    await withServer(project.dir, serverPort, async () => {
       await mustRun('pnpm', ['frontend:build'], { cwd: project.dir, timeoutMs: 900_000 })
       const port = await freePort()
       const dashboard = spawn('pnpm', ['frontend:start', '-p', String(port)], {
@@ -89,10 +87,14 @@ await test('dashboard', async (t) => {
         assert.equal(status, 200, `the wizard answers:\n${log.slice(-4000)}`)
         assert.match(body, /<title>Set up your platform/, "the wizard's title is translated")
         assert.match(body, /Welcome to AntelopeJS DMS/, 'the wizard renders its first step')
-        assert.match(body, /"homepage":"\/home"/, "the dashboard carries the provider's homepage")
         assert.match(
           body,
-          new RegExp(`"baseURL":"http://localhost:${ports.api}"`),
+          /"homepage":"\/home"/,
+          'the dashboard carries the homepage of the configuration'
+        )
+        assert.match(
+          body,
+          new RegExp(`"baseURL":"http://localhost:${serverPort}"`),
           'the dashboard calls the DMS API at DMS_API_BASE_URL of .env'
         )
         assert.match(

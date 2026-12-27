@@ -164,13 +164,10 @@ export class HttpRoutes {
     send(context, response);
   }
 
-  /** Whether a route answers this request, for a server that must choose who does. */
+  /** Whether a route answers this address, for a server that must choose who does. */
   serves(request: IncomingMessage): boolean {
     const url = urlOf(request);
-    const method = request.method?.toLowerCase() ?? "get";
-    return Boolean(
-      url && this.table.select(method, segmentsOf(url.pathname)).match,
-    );
+    return url !== null && this.table.answers(segmentsOf(url.pathname));
   }
 
   /** Answers one request of a Node server. Never rejects. */
