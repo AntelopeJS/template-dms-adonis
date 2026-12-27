@@ -41,13 +41,13 @@ jobs:
       # beside a MongoDB container of its own, so they run on Linux only, and
       # outside the fast tier of a pull request. `.github/scripts` stays out of
       # every scaffolded project, whose copy of this workflow skips that block.
-      # They run in a job of their own, split here into 3 shards by `node
+      # They run in a job of their own, split here into 5 shards by `node
       # --test-shard`; a scaffolded project keeps 1 shard. The journeys start
       # the server a user runs. The last shard also typechecks them and, on
       # Linux, compares demo/ with template-dms-demo main, then runs the build,
       # the only extra command a scaffolded project runs.
       extra-commands-job: true
-      extra-commands-shards: ${{ github.repository == 'AntelopeJS/template-dms-adonis' && 3 || 1 }}
+      extra-commands-shards: ${{ github.repository == 'AntelopeJS/template-dms-adonis' && 5 || 1 }}
       extra-commands: |
         shard="${ANTELOPEJS_CI_SHARD:-1/1}"
         if [ -d .github/scripts/template ]; then

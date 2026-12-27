@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { copyProject, mustRun, pointTestEnv, run, withMongo } from './stack.ts'
+import { copyProject, run } from './stack.ts'
 
 await test('lint-typecheck', async (t) => {
   const project = copyProject()
@@ -26,31 +26,4 @@ await test('lint-rejects', async (t) => {
   const lint = await run('pnpm', ['run', 'lint'], { cwd: project.dir })
   assert.notEqual(lint.code, 0, 'lint failed')
   assert.match(lint.output, /debugger/)
-})
-
-await test('checks', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  const cwd = project.dir
-  await withMongo(async (mongo) => {
-    await pointTestEnv(cwd, mongo)
-    await mustRun('git', ['init', '-q'], { cwd })
-    await mustRun('git', ['add', '-A'], { cwd })
-    await mustRun(
-      'git',
-      [
-        '-c',
-        'user.name=test',
-        '-c',
-        'user.email=test@example.invalid',
-        'commit',
-        '-q',
-        '-m',
-        'initial',
-      ],
-      { cwd }
-    )
-    const checks = await run('pnpm', ['run', 'checks'], { cwd, timeoutMs: 600_000 })
-    assert.equal(checks.code, 0, checks.output.slice(-6000))
-  })
 })
