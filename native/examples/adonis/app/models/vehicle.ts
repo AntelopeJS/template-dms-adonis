@@ -1,5 +1,5 @@
 import { BaseModel, column } from "@adonisjs/lucid/orm";
-import { track } from "dms-native/lucid";
+import { track } from "@antelopejs/host-adonis/lucid";
 import { vehicles } from "../pages/vehicles.js";
 
 export default class Vehicle extends BaseModel {

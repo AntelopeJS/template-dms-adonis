@@ -3,14 +3,14 @@ import type { HttpRouterService } from "@adonisjs/core/types";
 import type { NextFn } from "@adonisjs/core/types/http";
 import { z } from "zod";
 import {
+  type DeclaredRoute,
   type DmsRequest,
   openPages,
   openRequest,
   type PagesOptions,
   runRequest,
-} from "./dms";
-import type { Action, DeclaredRoute, Page } from "./page";
-import { Refusal } from "./refusal";
+} from "@antelopejs/host/framework";
+import { type Action, type Page, Refusal } from "@antelopejs/host/pages";
 
 declare module "@adonisjs/core/http" {
   interface HttpContext {

@@ -71,7 +71,7 @@ function send(
     response
       .getWriteStream(response.getContentType(), response.getStatus())
       .on("error", (error) => {
-        Logging.Error("[module-host] an answer broke off:", error);
+        Logging.Error("[@antelopejs/host] an answer broke off:", error);
         target.destroy();
       });
   if (rawRequest.method === "HEAD") response.sendHeadResponse(target);
@@ -91,7 +91,7 @@ export class HttpRoutes {
 
   /** CORS is a prefix like the others, so a module may answer a public address before it. */
   constructor(public cors: CorsConfig) {
-    this.table.register("module-host:cors", {
+    this.table.register("@antelopejs/host:cors", {
       mode: "prefix",
       method: "any",
       location: "/",
@@ -149,7 +149,7 @@ export class HttpRoutes {
       try {
         await invokeRoute(match, seen);
       } catch (error) {
-        Logging.Error("[module-host] a monitor failed:", error);
+        Logging.Error("[@antelopejs/host] a monitor failed:", error);
       }
   }
 
@@ -194,7 +194,7 @@ export class HttpRoutes {
     if (this.isClosing) return CLOSING.sendResponse(response);
     const answer = this.answer(request, response, url).catch(
       (error: unknown) => {
-        Logging.Error("[module-host] an answer could not be sent:", error);
+        Logging.Error("[@antelopejs/host] an answer could not be sent:", error);
         response.destroy();
       },
     );

@@ -13,7 +13,7 @@ new Ignitor(APP_ROOT, {
       providers: [
         () => import('@adonisjs/core/providers/app_provider'),
         () => import('@adonisjs/core/providers/hash_provider'),
-        () => import('#providers/dms_provider'),
+        () => import('@antelopejs/host-adonis/dms_provider'),
       ],
       preloads: [() => import('#start/kernel')],
     })

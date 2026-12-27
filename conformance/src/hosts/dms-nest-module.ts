@@ -13,7 +13,7 @@ import {
   type HostedModules,
   type HostOptions,
   startModules,
-} from "module-host";
+} from "@antelopejs/host";
 
 const DMS = Symbol("DMS");
 

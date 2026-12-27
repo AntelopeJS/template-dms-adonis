@@ -1,19 +1,19 @@
 # Pages of an application, shown by the DMS
 
-The application writes its pages, its tables and its business code in its own framework, with its own ORM and database. The DMS keeps sign-in, roles, settings, its modules and the dashboard. This file describes what goes between the two. It is an experiment: nothing here is published.
+The application writes its pages, its tables and its business code in its own framework, with its own ORM and database. The DMS keeps sign-in, roles, settings, its modules and the dashboard. This file describes what goes between the two. `@antelopejs/host/pages` is the SDK in JavaScript, and `@antelopejs/host-adonis` fits it to AdonisJS and Lucid. It is an experiment: nothing here is published.
 
 ## Two ways to run
 
-| The application is in | The DMS runs                               | The SDK calls it |
-| --------------------- | ------------------------------------------ | ---------------- |
-| JavaScript            | In the same process, through `module-host` | As functions     |
-| Another language      | Beside it, in a small Node server          | Over HTTP        |
+| The application is in | The DMS runs                                    | The SDK calls it |
+| --------------------- | ----------------------------------------------- | ---------------- |
+| JavaScript            | In the same process, through `@antelopejs/host` | As functions     |
+| Another language      | Beside it, in a small Node server               | Over HTTP        |
 
 The page description, the routes and the rules are the same in both.
 
 ## A page is JSON
 
-`src/page.ts` holds its schema. A page names its menu section, its table, the address of the table, and the columns. A column is a `text`, a `number` or a `choice`. The Python package has the same fields.
+`src/pages/page.ts` holds its schema. A page names its menu section, its table, the address of the table, and the columns. A column is a `text`, a `number` or a `choice`. The Python package has the same fields.
 
 The id, such as `fleet.vehicles`, gives the page's address (`/fleet/vehicles`) and the root of its permissions (`fleet.vehicles.table.edit`). They are the ids a page written with AntelopeJS has, so existing roles keep working.
 
@@ -63,10 +63,17 @@ It stops with a message when a route under the address of a table has no check, 
 
 ## The calls of an application beside the DMS
 
-The configuration of the DMS has, for each application, its name, its key and the address the DMS reaches it at:
+The small Node server names each application, its key and the address the DMS reaches it at:
 
 ```ts
-apps: { fleet: { key: process.env.DMS_APP_KEY, url: "http://127.0.0.1:8000" } }
+await startModules({
+  modules,
+  runtime,
+  log,
+  apps: {
+    fleet: { key: process.env.DMS_APP_KEY, url: "http://127.0.0.1:8000" },
+  },
+});
 ```
 
 Each call carries `x-dms-app: <name>:<key>`. The key opens no member's session. The key has 32 characters or more.

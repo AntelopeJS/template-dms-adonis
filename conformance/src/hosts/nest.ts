@@ -37,7 +37,7 @@ class OwnController {
 })
 class ApplicationModule {}
 
-/** A third host of the contract: a NestJS application, with the same modules and the same `module-host` as AdonisJS. */
+/** A third host of the contract: a NestJS application, with the same modules and the same `@antelopejs/host` as AdonisJS. */
 async function main(): Promise<void> {
   const app = await NestFactory.create(ApplicationModule, {
     logger: ["error", "warn"],

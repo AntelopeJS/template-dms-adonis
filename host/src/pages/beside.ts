@@ -23,18 +23,17 @@ const CONFLICT = 409;
 /** An application sends a change again when it got no answer. */
 const KEYS_KEPT = 10_000;
 
-const Config = z.object({
-  /** The applications that run beside the DMS, by their name. */
-  apps: z.record(
-    z.string(),
-    z.strictObject({
-      /** Opens no session: it lets the application add its pages and report its writes. */
-      key: z.string().min(32),
-      /** Where the DMS reaches the application, to export its rows. */
-      url: z.url({ protocol: /^https?$/ }),
-    }),
-  ),
-});
+/** The applications that run beside the DMS, by their name. */
+const Apps = z.record(
+  z.string(),
+  z.strictObject({
+    /** Opens no session: it lets the application add its pages and report its writes. */
+    key: z.string().min(32),
+    /** Where the DMS reaches the application, to export its rows. */
+    url: z.url({ protocol: /^https?$/ }),
+  }),
+);
+export type Apps = z.infer<typeof Apps>;
 
 const Pages = z.array(
   z.object({ page: Page, offered: z.array(z.enum(ACTIONS)) }),
@@ -47,7 +46,7 @@ const Access = z.object({
 
 const Changes = z.array(z.object({ key: z.uuid(), change: Change }));
 
-let apps: z.infer<typeof Config>["apps"] = {};
+let apps: Apps = {};
 const owned = new Map<string, { app: string; page: Page; sent: string }>();
 const received = new Set<string>();
 
@@ -85,7 +84,7 @@ function isFirst(key: string): boolean {
   return true;
 }
 
-/** The protocol of an application that runs beside the DMS, in any language. `native/PROTOCOL.md` describes it. */
+/** The protocol of an application that runs beside the DMS, in any language. `PROTOCOL.md` describes it. */
 export class NativeApi extends Controller("/dms/native") {
   /** The pages of the application, sent when it starts and again when the DMS has forgotten them. */
   @Put("/pages")
@@ -149,6 +148,7 @@ export class NativeApi extends Controller("/dms/native") {
   }
 }
 
-export function construct(config: unknown): void {
-  ({ apps } = Config.parse(config));
+/** Serves the applications of the configuration, from now on. Importing this file adds the addresses they call. */
+export function serveApps(configured: Apps): void {
+  apps = Apps.parse(configured);
 }

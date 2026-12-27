@@ -1,5 +1,5 @@
 import router from "@adonisjs/core/services/router";
-import { can, serveDmsPages } from "dms-native/adonis";
+import { can, serveDmsPages } from "@antelopejs/host-adonis";
 import { vehicles } from "../app/pages/vehicles.js";
 
 const VehiclesController = () =>

@@ -30,9 +30,9 @@ import {
   openRequest,
   type PagesOptions,
   runRequest,
-} from "./dms";
-import type { Action, DeclaredRoute, Page } from "./page";
-import { Refusal } from "./refusal";
+  type DeclaredRoute,
+} from "@antelopejs/host/framework";
+import { type Action, type Page, Refusal } from "@antelopejs/host/pages";
 
 const CHECK = Symbol("dms:check");
 const PAGES = Symbol("dms:pages");

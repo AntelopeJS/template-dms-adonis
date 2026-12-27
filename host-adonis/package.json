@@ -1,0 +1,64 @@
+{
+  "name": "@antelopejs/host-adonis",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Runs the AntelopeJS DMS inside an AdonisJS application, and shows its own pages in it",
+  "license": "Apache-2.0",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dms_provider": {
+      "types": "./dist/dms_provider.d.ts",
+      "default": "./dist/dms_provider.js"
+    },
+    "./dms_middleware": {
+      "types": "./dist/dms_middleware.d.ts",
+      "default": "./dist/dms_middleware.js"
+    },
+    "./lucid": {
+      "types": "./dist/lucid.d.ts",
+      "default": "./dist/lucid.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepare": "antelopejs-tsc",
+    "build": "rimraf dist && antelopejs-tsc",
+    "typecheck": "antelopejs-tsc --noEmit",
+    "lint": "oxlint --type-aware --max-warnings=0",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "knip": "knip --workspace . --dependencies"
+  },
+  "dependencies": {
+    "@antelopejs/host": "workspace:*",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@adonisjs/core": "^7.6.0",
+    "@adonisjs/lucid": "^22.6.0",
+    "@antelopejs/tooling-configs": "~0.13.0",
+    "@types/node": "^24.19.5",
+    "knip": "^6.46.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "rimraf": "^6.1.4",
+    "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "@adonisjs/core": "^7.6.0",
+    "@adonisjs/lucid": "^22.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@adonisjs/lucid": {
+      "optional": true
+    }
+  }
+}
