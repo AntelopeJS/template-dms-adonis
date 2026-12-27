@@ -9,5 +9,5 @@
       "path": "./tsconfig.ace.json"
     }
   ],
-  "exclude": ["demo", "build", "node_modules"]
+  "exclude": ["demo", "protocol", "build", "node_modules"]
 }

@@ -1,6 +1,7 @@
 packages:
   - demo
   - demo/frontend-vue
+  - protocol
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@antelopejs/*'
