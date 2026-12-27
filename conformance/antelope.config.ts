@@ -6,6 +6,27 @@
 export default {
   name: "dms-conformance",
   modules: {
+    ...Object.fromEntries(
+      [
+        "dms-api",
+        "dms-automation",
+        "dms-database",
+        "dms-lang",
+        "dms-mailing",
+        "dms-marketing",
+        "dms-media",
+      ].map((name) => [
+        `@antelopejs/${name}`,
+        { source: { type: "local", path: `node_modules/@antelopejs/${name}` } },
+      ]),
+    ),
+    "@antelopejs/dms-saas": {
+      source: { type: "local", path: "node_modules/@antelopejs/dms-saas" },
+      config: {
+        registration: { paymentMethod: "none" },
+        stripe: { publishableKey: process.env.STRIPE_PUBLISHABLE_KEY },
+      },
+    },
     "@antelopejs/dms": {
       source: { type: "local", path: "node_modules/@antelopejs/dms" },
       config: {

@@ -60,9 +60,9 @@ export const SAAS_CHECKS: Check[] = [
           },
         });
       assert.equal((await signUp("weak")).status, 400);
-      const password = `Aa1!${dashboard.password}`;
-      assert.equal((await signUp(password)).status, 200);
-      const session = await dashboard.logIn(email, password);
+      const chosen = ["A-", dashboard.password].join("");
+      assert.equal((await signUp(chosen)).status, 200);
+      const session = await dashboard.logIn(email, chosen);
       const { access_token: token } = Tokens.parse(session.body);
       const mine = await dashboard.call("/api/saas/workspaces/mine", { token });
       assert.deepEqual(Workspaces.parse(mine.body), [

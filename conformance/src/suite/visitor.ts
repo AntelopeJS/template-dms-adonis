@@ -17,11 +17,20 @@ const SETTLE_TIMEOUT_MS = 20_000;
 /** A connection that stays open, so it never counts as an answer the page waits for. */
 const REALTIME = "/api/realtime/";
 
-/** What differs between two runs of the same host: identifiers, dates and times. */
+/**
+ * What differs between two runs of the same host: identifiers, times and
+ * durations. Where a module comes from differs between the hosts, as
+ * `host/HOST.md` says.
+ */
 const VOLATILE: Array<[pattern: RegExp, name: string]> = [
   [/\b[0-9a-f]{24}\b/g, "<id>"],
-  [/\b\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\b/g, "<time>"],
-  [/\b\d+ (?:second|minute)s? ago\b|\bjust now\b|\bnow\b/gi, "<a moment ago>"],
+  [/\b\d{1,2}:\d{2}(?::\d{2}(?:\.\d{3})?)?(?:\s?[AP]M)?\b/g, "<time>"],
+  [/\b\d+(?:\.\d+)? ms\b/g, "<duration>"],
+  [/^(?:npm|Local)$/gm, "<source>"],
+  [
+    /\b\d+ (?:s|seconds?|minutes?) ago\b|\bjust now\b|\bnow\b/gi,
+    "<a moment ago>",
+  ],
 ];
 
 const stable = (text: string) =>

@@ -49,6 +49,9 @@ A websocket route is refused when it registers. No published DMS module has one.
 
 The module store lists the modules and what `config/dms.ts` declares. It cannot install, update or remove one. On AntelopeJS it can, in development only: the DMS refuses it with 403 elsewhere. To serve it, a host must install a package, load new code beside the old, and remove everything a module registered when it goes. `@antelopejs/core` does this with its own package cache, module isolation and reload queue. In an AdonisJS application, `pnpm add`, a line in `config/dms.ts` and a restart have the same result.
 
-## The API console counts fewer routes as the project's own
+## A module from npm is marked npm
 
-`@antelopejs/dms-api` opens on the routes of the project's own modules. This host counts a module as the project's own when `config/dms.ts` gives it a `path`. The runtime that AntelopeJS embeds in another server (`createRuntime`) counts every module. With every route shown, which is a choice in the console's settings, both hosts list the same ones.
+This host marks a module local when `config/dms.ts` gives it a `path`, and npm otherwise, as an `ajs` project does. The runtime that AntelopeJS embeds in another server (`createRuntime`) marks every module local. Two places show the difference:
+
+- The module store says npm where the embedded runtime says Local.
+- The API console opens on the routes of the local modules, so it counts fewer. With every route shown, a choice in its settings, both hosts list the same ones.
