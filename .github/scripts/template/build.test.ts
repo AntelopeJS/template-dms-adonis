@@ -95,6 +95,11 @@ await test('dashboard', async (t) => {
           new RegExp(`"baseURL":"http://localhost:${ports.api}"`),
           'the dashboard calls the DMS API at DMS_API_BASE_URL of .env'
         )
+        assert.match(
+          log,
+          /DMS_OAUTH_RELAY_SECRET from the environment/,
+          'the dashboard gets the relay secret antelope.config.ts computes'
+        )
       } finally {
         killGroup(dashboard)
       }

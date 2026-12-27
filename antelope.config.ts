@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { publicModuleOptions } from './providers/public_module_options.js'
 
@@ -24,6 +25,17 @@ const publicOptions = new Map<string, object>(
 const frontendModules = dependencies.filter(
   (name) => 'dmsFrontend' in readManifest(`./node_modules/${name}/package.json`)
 )
+
+/**
+ * Proves to the DMS that a call comes from the dashboard. `ajs dms start` reads it from the
+ * environment once it has evaluated this file, and the DMS computes the same value.
+ */
+const jwtSecret = process.env.DMS_JWT_SECRET
+if (jwtSecret) {
+  process.env.DMS_OAUTH_RELAY_SECRET ||= createHmac('sha256', jwtSecret)
+    .update('oauth-relay')
+    .digest('hex')
+}
 
 /**
  * Read by `ajs dms build` and `ajs dms start` only: they bundle the dashboard frontend of each
