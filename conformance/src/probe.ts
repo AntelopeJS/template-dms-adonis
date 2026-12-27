@@ -86,7 +86,7 @@ function openHook(): void {
 
 /**
  * Routes that answer with what they were given, so the suite can compare how
- * two hosts read the same request. No page of the DMS shows it.
+ * the hosts read the same request. No page of the DMS shows it.
  */
 export class Probe extends Controller("/probe") {
   @Get("/parameter/:value")

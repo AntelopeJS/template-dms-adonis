@@ -23,7 +23,7 @@ const Environment = z.object({
   CONFORMANCE_FILES_URL: z.string().min(1),
 });
 
-/** The modules both hosts run, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. */
+/** The modules every host runs, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. */
 export function conformanceModules(): ModuleEntries {
   const env = Environment.parse(process.env);
   return {

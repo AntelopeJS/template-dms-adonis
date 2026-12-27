@@ -1,6 +1,6 @@
 /**
  * Read by `ajs dms build` and `ajs dms start` only: the published dashboard and its protocol check.
- * One build serves both hosts; `DMS_API_BASE_URL` picks the host. `DMS_DASHBOARD_PROTOCOL` starts it
+ * One build serves every host; `DMS_API_BASE_URL` picks the host. `DMS_DASHBOARD_PROTOCOL` starts it
  * claiming another protocol version, to see it refused.
  */
 export default {

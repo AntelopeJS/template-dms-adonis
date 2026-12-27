@@ -3,7 +3,13 @@ import { after, before, describe, it } from "node:test";
 import { type Check, DASHBOARD_CHECKS } from "./checks";
 import type { Answer, Dashboard } from "./dashboard";
 import { routesOf, showEveryRoute, statusOfEachRoute } from "./every-route";
-import { type HostName, HOSTS, type RunningHost, startHost } from "./host";
+import {
+  FRAMEWORKS,
+  type HostName,
+  HOSTS,
+  type RunningHost,
+  startHost,
+} from "./host";
 import { MODULE_CHECKS } from "./module-checks";
 import { PLANTS } from "./plants";
 import { DECODES_PARAMETERS, REQUEST_CHECKS } from "./request-checks";
@@ -19,8 +25,8 @@ const NOT_RELEASED = new Map([
   ],
 ]);
 
-/** Runs both hosts for the tests of the `describe` it is called in, and returns how to reach each. */
-function runBothHosts(): (name: HostName) => RunningHost {
+/** Runs every host for the tests of the `describe` it is called in, and returns how to reach each. */
+function runEveryHost(): (name: HostName) => RunningHost {
   const running = new Map<HostName, RunningHost>();
   before(async () => {
     for (const name of HOSTS) {
@@ -57,7 +63,7 @@ async function failingChecks(
 }
 
 void describe("the same modules on every host", () => {
-  const hostOf = runBothHosts();
+  const hostOf = runEveryHost();
   const runEach = (name: HostName, checks: Check[]) => {
     for (const check of checks)
       void it(check.name, { todo: excuseOf(name, check) }, () => {
@@ -69,35 +75,59 @@ void describe("the same modules on every host", () => {
   for (const name of HOSTS)
     void describe(name, () => runEach(name, DMS_CHECKS));
 
-  void it("lists the same routes on both hosts in the API console", async (test) => {
-    const [antelope, adonis] = await Promise.all([
-      routesOf(hostOf("antelope").dashboard),
-      routesOf(hostOf("adonis").dashboard),
-    ]);
-    test.diagnostic(`${antelope.length} routes compared`);
-    assert.deepEqual(adonis, antelope);
-  });
+  for (const name of FRAMEWORKS) {
+    void it(`lists the same routes on ${name} in the API console`, async (test) => {
+      const [antelope, other] = await Promise.all([
+        routesOf(hostOf("antelope").dashboard),
+        routesOf(hostOf(name).dashboard),
+      ]);
+      test.diagnostic(`${antelope.length} routes compared`);
+      assert.deepEqual(other, antelope);
+    });
 
-  void it("gives each member the same menu and the same pages on both hosts", async (test) => {
-    const { dashboard: antelope } = hostOf("antelope");
-    const { dashboard: adonis } = hostOf("adonis");
-    for (const who of ["owner", "editor", "viewer", "outsider"] as const) {
-      const menu = await antelope.siteLayout(who);
-      assert.deepEqual(await adonis.siteLayout(who), menu);
-      const slugs = Object.keys(menu.siteLayout.pages);
-      test.diagnostic(`${who}: ${slugs.length} pages compared`);
-      for (const slug of slugs)
-        assert.deepEqual(
-          comparable(await adonis.pageAnswer(who, slug), adonis),
-          comparable(await antelope.pageAnswer(who, slug), antelope),
-          `${slug} for ${who}`,
-        );
-    }
+    void it(`gives each member the same menu and the same pages on ${name}`, async (test) => {
+      const { dashboard: antelope } = hostOf("antelope");
+      const { dashboard: other } = hostOf(name);
+      for (const who of ["owner", "editor", "viewer", "outsider"] as const) {
+        const menu = await antelope.siteLayout(who);
+        assert.deepEqual(await other.siteLayout(who), menu);
+        const slugs = Object.keys(menu.siteLayout.pages);
+        test.diagnostic(`${who}: ${slugs.length} pages compared`);
+        for (const slug of slugs)
+          assert.deepEqual(
+            comparable(await other.pageAnswer(who, slug), other),
+            comparable(await antelope.pageAnswer(who, slug), antelope),
+            `${slug} for ${who}`,
+          );
+      }
+    });
+
+    void it(`${name} refuses at once to load a module while it runs`, async () => {
+      const { dashboard } = hostOf(name);
+      const answer = await dashboard.call("/probe/load", { method: "POST" });
+      assert.deepEqual(answer, {
+        status: 500,
+        body: "LoadModule is not served by this host: change its configuration and restart it",
+      });
+    });
+  }
+
+  void it("nest keeps its own body parser, and its own route wins over the DMS", async () => {
+    const { url } = hostOf("nest").dashboard;
+    const echo = await fetch(`${url}/own/echo`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ a: 1 }),
+    });
+    assert.deepEqual(await echo.json(), { nest: { a: 1 } });
+    const shared = await fetch(`${url}/probe/order/own`);
+    assert.deepEqual(await shared.json(), { route: "nest" });
   });
 
   for (const [name, expected] of [
     ["antelope", RUNTIME_PACKAGES],
     ["adonis", []],
+    ["nest", []],
   ] as const)
     void it(`${name} loads, of the runtime and its API server, ${expected.join(" and ") || "nothing"}`, (test) => {
       const { packages } = hostOf(name);
@@ -109,33 +139,26 @@ void describe("the same modules on every host", () => {
       );
     });
 
-  void it("adonis refuses at once to load a module while it runs", async () => {
-    const { dashboard } = hostOf("adonis");
-    const answer = await dashboard.call("/probe/load", { method: "POST" });
-    assert.deepEqual(answer, {
-      status: 500,
-      body: "LoadModule is not served by this host: change its configuration and restart it",
-    });
-  });
-
   for (const name of HOSTS)
     void describe(`each module on ${name}`, () => runEach(name, MODULE_CHECKS));
 });
 
 void describe("every route of every module", () => {
-  const hostOf = runBothHosts();
+  const hostOf = runEveryHost();
   for (const who of ["nobody", "outsider", "viewer", "owner"] as const)
-    void it(`${who} gets the same status on both hosts`, async (test) => {
+    void it(`${who} gets the same status on every host`, async (test) => {
       const routes = await routesOf(hostOf("antelope").dashboard);
-      const [antelope, adonis] = await Promise.all([
-        statusOfEachRoute(hostOf("antelope").dashboard, who, routes),
-        statusOfEachRoute(hostOf("adonis").dashboard, who, routes),
-      ]);
+      const [antelope, ...others] = await Promise.all(
+        (["antelope", ...FRAMEWORKS] as const).map((name) =>
+          statusOfEachRoute(hostOf(name).dashboard, who, routes),
+        ),
+      );
       const refused = antelope.filter((line) => /^40[13] /.test(line));
       test.diagnostic(
         `${antelope.length} routes asked, ${refused.length} refused`,
       );
-      assert.deepEqual(adonis, antelope);
+      for (const [index, other] of others.entries())
+        assert.deepEqual(other, antelope, FRAMEWORKS[index]);
     });
 });
 
