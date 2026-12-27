@@ -29,6 +29,7 @@ import {
   LoadModule,
 } from "@antelopejs/interface-core/modules";
 import { GetRuntimeInfo } from "@antelopejs/interface-core/runtime";
+import { ListAuditEvents } from "@antelopejs/interface-dms/audit-trail";
 import { AuthOwnerOnly } from "@antelopejs/interface-dms/auth";
 import type { PassThrough } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -209,6 +210,15 @@ export class Probe extends Controller("/probe") {
       provided,
       lifecycle,
     };
+  }
+
+  /** The history of a row, which the dashboard shows in the settings of the workspace. */
+  @Get("/history/:workspace/:row")
+  async history(
+    @Parameter("workspace") tenantId: string,
+    @Parameter("row") recordId: string,
+  ) {
+    return ListAuditEvents({ tenantId, recordId, limit: 20 });
   }
 
   @Post("/load")

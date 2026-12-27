@@ -1,0 +1,68 @@
+{
+  "name": "dms-native",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "dist/src/module.js",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./adonis": {
+      "types": "./dist/src/adonis.d.ts",
+      "default": "./dist/src/adonis.js"
+    },
+    "./lucid": {
+      "types": "./dist/src/lucid.d.ts",
+      "default": "./dist/src/lucid.js"
+    },
+    "./nest": {
+      "types": "./dist/src/nest.d.ts",
+      "default": "./dist/src/nest.js"
+    },
+    "./typeorm": {
+      "types": "./dist/src/typeorm.d.ts",
+      "default": "./dist/src/typeorm.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepare": "antelopejs-tsc",
+    "build": "rimraf dist && antelopejs-tsc",
+    "typecheck": "antelopejs-tsc --noEmit && antelopejs-tsc --noEmit -p examples/adonis",
+    "lint": "oxlint --type-aware --max-warnings=0",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "knip": "knip --workspace . --dependencies"
+  },
+  "dependencies": {
+    "@antelopejs/interface-api": "~0.4.0",
+    "@antelopejs/interface-core": "~0.5.4",
+    "@antelopejs/interface-database-decorators": "~0.6.0",
+    "@antelopejs/interface-dms": "~0.23.0",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@adonisjs/core": "^7.6.0",
+    "@adonisjs/lucid": "^22.6.0",
+    "@antelopejs/tooling-configs": "~0.13.0",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/typeorm": "^12.0.3",
+    "@types/node": "^24.19.5",
+    "dms-conformance": "workspace:*",
+    "knip": "^6.46.1",
+    "module-host": "workspace:*",
+    "oxfmt": "^0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rimraf": "^6.1.4",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.4",
+    "typescript": "^6.0.3"
+  }
+}

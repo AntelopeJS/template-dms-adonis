@@ -1,0 +1,16 @@
+{
+  "name": "native-example-adonis",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@adonisjs/core": "^7.6.0",
+    "@adonisjs/lucid": "^22.6.0",
+    "dms-conformance": "workspace:*",
+    "dms-native": "workspace:*",
+    "luxon": "^3.7.2",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2"
+  }
+}

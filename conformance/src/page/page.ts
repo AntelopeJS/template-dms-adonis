@@ -31,6 +31,7 @@ export class PageVehicles extends PageController(
     searchPlaceholder: "Search a vehicle or a plate",
     defaultSort: { field: "name" },
     pageSize: 10,
+    audit: { fields: "all" },
     formContainer: {
       type: "modal",
       size: "md",

@@ -23,8 +23,8 @@ const Environment = z.object({
   CONFORMANCE_FILES_URL: z.string().min(1),
 });
 
-/** The modules every host runs, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. */
-export function conformanceModules(): ModuleEntries {
+/** The modules every host runs, with the same configuration: the DMS and every module published for it, what they store in, and the pages of this package. Without `pages`, the application brings its own. */
+export function conformanceModules({ pages = true } = {}): ModuleEntries {
   const env = Environment.parse(process.env);
   return {
     "@antelopejs/dms": {
@@ -59,7 +59,10 @@ export function conformanceModules(): ModuleEntries {
         },
       },
     },
-    "dms-conformance": { path: path.join(__dirname, "..") },
+    "dms-conformance": {
+      path: path.join(__dirname, ".."),
+      config: { pages },
+    },
     "@antelopejs/mongodb": {
       config: { url: env.MONGODB_URL, database: env.MONGODB_DATABASE },
     },

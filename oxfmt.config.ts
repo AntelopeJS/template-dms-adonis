@@ -12,6 +12,7 @@ export default antelopeFmtPreset({
     '.dms-frontend/**',
     'demo/**',
     'host/**',
+    'native/**',
     'conformance/**',
     'public/assets/**',
     'resources/**',

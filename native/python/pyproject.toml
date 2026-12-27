@@ -1,0 +1,18 @@
+[project]
+name = "dms-native"
+version = "0.0.1"
+description = "Pages of the AntelopeJS DMS over the tables of a FastAPI application"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "httpx>=0.28",
+  "pydantic>=2.10",
+  "sqlalchemy[asyncio]>=2.0",
+]
+
+[dependency-groups]
+example = ["psycopg[binary]>=3.2", "uvicorn[standard]>=0.34"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

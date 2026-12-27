@@ -3,6 +3,8 @@ packages:
   - demo/frontend-vue
   - host
   - conformance
+  - native
+  - native/examples/adonis
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@antelopejs/*'
