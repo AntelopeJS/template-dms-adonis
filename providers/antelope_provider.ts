@@ -90,7 +90,7 @@ export default class AntelopeProvider {
           config: {
             url: env.get('MONGODB_URL'),
             database: env.get('MONGODB_DATABASE'),
-            ...(!this.app.inProduction && { options: { serverSelectionTimeoutMS: 2000 } }),
+            ...(!this.app.inProduction && { options: { serverSelectionTimeoutMS: 10_000 } }),
           },
         },
         '@antelopejs/event-store-database': {},
@@ -114,7 +114,12 @@ export default class AntelopeProvider {
     this.app.container.bindValue(AntelopeRuntimeBinding, this.runtime)
   }
 
+  /**
+   * Starts the DMS with the server, the tests and the REPL. An Ace command, such as
+   * `node ace list:routes`, runs without it: one that calls the DMS starts the runtime itself.
+   */
   async start() {
+    if (this.app.getEnvironment() === 'console') return
     if (this.app.inProduction && !env.get('SMTP_HOST')) {
       const logger = await this.app.container.make('logger')
       logger.warn(
