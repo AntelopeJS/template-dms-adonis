@@ -27,6 +27,7 @@ import {
 } from "./mails";
 import { MAIL_SOURCES } from "./send";
 import { helioNow } from "../../shared/clock";
+import { atLocalHour } from "../../shared/office-time";
 
 const WINDOW_DAYS = 45;
 const MINUTE_MS = 60 * 1000;
@@ -168,9 +169,8 @@ async function installationHistory(
   return projects.flatMap((project) => {
     const customer = customers.get(project.customer);
     const confirmedAt = new Date(
-      project.plannedStart.getTime() - CONFIRMATION_LEAD_DAYS * DAY_MS,
+      atLocalHour(project.plannedStart.getTime(), 14, -CONFIRMATION_LEAD_DAYS),
     );
-    confirmedAt.setHours(14, 0, 0, 0);
     if (
       !customer ||
       project.status === "on_hold" ||
@@ -251,12 +251,14 @@ async function serviceHistory(
   const tickets = await GetModel(TicketModel, tenantId).getAll();
   return tickets.flatMap((ticket) => {
     const customer = customers.get(ticket.customer);
-    if (!customer || ticket._id.startsWith(SIMULATED_TICKET)) return [];
-    const entries: HistoryEntry[] = [];
     if (
-      ticket.channel !== "monitoring_alert" &&
-      inWindow(ticket.createdAt, now)
-    ) {
+      !customer ||
+      ticket.channel === "monitoring_alert" ||
+      ticket._id.startsWith(SIMULATED_TICKET)
+    )
+      return [];
+    const entries: HistoryEntry[] = [];
+    if (inWindow(ticket.createdAt, now)) {
       entries.push({
         importId: `helio:ticket-received:${ticket._id}`,
         sentAt: later(ticket.createdAt, 1),
@@ -319,7 +321,9 @@ export async function importMailHistory(
     ...installations,
     ...(await billingHistory(tenantId, customers, now)),
     ...(await serviceHistory(tenantId, customers, now)),
-  ].sort((a, b) => a.sentAt.getTime() - b.sentAt.getTime());
+  ]
+    .filter(({ sentAt }) => sentAt.getTime() <= now)
+    .sort((a, b) => a.sentAt.getTime() - b.sentAt.getTime());
   const sends = entries.map(toImportedSend);
   const result = await ImportSends({
     tenantId,
