@@ -101,8 +101,11 @@ the dashboard at `http://localhost:3001` shows the sign-in page, and the demo's
 home page once you sign in. Each workspace gets its own Helio data the first
 time it is used, and keeps it from then on. To get the sample data back, start
 against an empty database. Set `HELIO_SIMULATORS=off` in the environment to
-stop the live service desk and fleet monitoring simulators. The line
-repeats at every start until an administrator exists. With `DMS_SETUP_TOKEN`
+stop the live service desk and fleet monitoring simulators. To let a monitoring
+platform open tickets, set `HELIO_MONITORING_WEBHOOK_SECRET` to a value of at
+least 16 characters without spaces before a workspace is first used, and send it
+in the `x-webhook-secret` header. Without it, that procedure starts disabled. The
+line that prints the setup address repeats at every start until an administrator exists. With `DMS_SETUP_TOKEN`
 empty, development prints the token it generates in that address, and
 production shows `<DMS_SETUP_TOKEN>` instead, so the wizard refuses every token
 you type. Run
