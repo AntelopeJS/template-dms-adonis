@@ -1,8 +1,10 @@
-import { HTTPResult } from "@antelopejs/interface-api";
+import { HTTPResult, type RequestContext } from "@antelopejs/interface-api";
+import type { DataControllerCallback } from "@antelopejs/interface-data-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { resolveRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { defaultVatRate } from "../sales/vat-rate";
 import { currentSettings } from "../settings/current";
-import { DEFAULT_INVOICE_PATTERN } from "../settings/defaults";
+import { DEFAULT_INVOICE_PATTERN, pickerDay } from "../settings/defaults";
 import { nextNumber } from "../settings/number-pattern";
 import { isBlank } from "../shared/body-defaults";
 import { isText } from "../shared/json";
@@ -75,7 +77,7 @@ type InvoiceBody = Partial<
 
 /**
  * Fills in what the body of a new invoice leaves empty: the number, the due
- * date (the issue date plus the payment terms) and the VAT rate. The table's
+ * date (the issue day plus the payment terms) and the VAT rate. The table's
  * `new` guard runs it, for an invoice typed in as for each row of an imported
  * file.
  */
@@ -88,7 +90,7 @@ export async function fillInvoiceDefaults(
   trimNumber(body);
   body.number ||= await takeInvoiceNumber(tenantId, issuedAt);
   body.dueAt ||= new Date(
-    issuedAt.getTime() + settings.paymentTermsDays * DAY_MS,
+    pickerDay(issuedAt).getTime() + settings.paymentTermsDays * DAY_MS,
   );
   if (isBlank(body.vatRate))
     body.vatRate = await defaultVatRate(tenantId, body.customer, settings);
@@ -112,4 +114,35 @@ export async function assertUniqueNumber(
       field: "number",
     });
   }
+}
+
+/** Per workspace, the last invoice write waiting or running. */
+const lastWrites = new Map<string, Promise<unknown>>();
+
+/**
+ * A route that writes invoices, run once the write before it in the same
+ * workspace ended: two requests that type one number would else both find it
+ * free. The order is this process's, as the holds are.
+ */
+export function inTurn(route: DataControllerCallback): DataControllerCallback {
+  return {
+    ...route,
+    func: async function (
+      this: unknown,
+      ctx: RequestContext,
+      ...rest: [params?: unknown, ...args: unknown[]]
+    ) {
+      const tenantId = await resolveRequestTenantId(ctx);
+      const previous = lastWrites.get(tenantId);
+      const write = Promise.allSettled([previous]).then<unknown>(() =>
+        route.func.call(this, ctx, ...rest),
+      );
+      lastWrites.set(tenantId, write);
+      try {
+        return await write;
+      } finally {
+        if (lastWrites.get(tenantId) === write) lastWrites.delete(tenantId);
+      }
+    },
+  };
 }

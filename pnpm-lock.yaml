@@ -14,6 +14,9 @@ importers:
       '@adonisjs/core':
         specifier: ^7.6.0
         version: 7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(pino-pretty@13.2.0)(youch@4.1.1)
+      '@antelopejs/agent-skills':
+        specifier: ~0.13.0
+        version: 0.13.1
       '@antelopejs/api':
         specifier: ~1.10.0
         version: 1.10.0(@antelopejs/core@1.27.1(mocha@12.0.3))
@@ -75,9 +78,6 @@ importers:
       '@adonisjs/tsconfig':
         specifier: ^2.0.0
         version: 2.0.0
-      '@antelopejs/agent-skills':
-        specifier: ~0.13.0
-        version: 0.13.1
       '@antelopejs/dms-frontend':
         specifier: ~0.15.0
         version: 0.15.0(@antelopejs/core@1.27.1(mocha@12.0.3))
