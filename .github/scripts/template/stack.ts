@@ -1,6 +1,8 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
+import { randomInt } from 'node:crypto'
+import { once } from 'node:events'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer, type AddressInfo, type Server as NetServer } from 'node:net'
+import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -132,24 +134,25 @@ export function killGroup(child: ChildProcess): void {
   if (groupAlive(child) && child.pid !== undefined) process.kill(-child.pid, 'SIGKILL')
 }
 
-function isTcpAddress(address: ReturnType<NetServer['address']>): address is AddressInfo {
-  return address !== null && typeof address !== 'string'
-}
+/**
+ * The next port to try. Linux takes the local port of an outgoing connection from 32768 up, so none
+ * of them can hold a lower port between the check and the bind of the server under test.
+ */
+let nextPort = randomInt(20_000, 32_000)
 
-export function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      if (!isTcpAddress(address)) {
-        server.close()
-        reject(new Error(`the server reported ${String(address)} instead of a TCP address`))
-        return
-      }
-      server.close(() => resolve(address.port))
-    })
-  })
+/** Returns a port no server listens on, on IPv4 or IPv6: `localhost` may be either. */
+export async function freePort(): Promise<number> {
+  const port = nextPort++
+  const probe = createServer().listen(port)
+  try {
+    await once(probe, 'listening')
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE') return freePort()
+    throw error
+  }
+  probe.close()
+  await once(probe, 'close')
+  return port
 }
 
 export interface Project {
@@ -185,7 +188,7 @@ export interface Mongo {
   url: string
 }
 
-/** Runs `body` with a MongoDB container of its own, removed afterwards even when `body` throws. */
+/** Runs `body` with a MongoDB container of its own, removed with its volumes even when `body` throws. */
 export async function withMongo<T>(body: (mongo: Mongo) => Promise<T>): Promise<T> {
   const cwd = root()
   const name = `template-dms-adonis-test-${process.pid}-${Date.now().toString(36)}`
@@ -210,7 +213,7 @@ export async function withMongo<T>(body: (mongo: Mongo) => Promise<T>): Promise<
     }
     return await body({ name, port, url: `mongodb://127.0.0.1:${port}` })
   } finally {
-    await run('docker', ['rm', '-f', name], { cwd })
+    await run('docker', ['rm', '-fv', name], { cwd })
   }
 }
 
