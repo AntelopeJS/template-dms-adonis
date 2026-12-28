@@ -22,9 +22,7 @@ await test('production-server', async (t) => {
     const ports = await writeEnv(project.dir, mongo)
     await mustRun('pnpm', ['build'], { cwd: project.dir })
     const build = join(project.dir, 'build')
-    await mustRun('pnpm', ['install', '--prod', '--ignore-workspace', '--ignore-scripts'], {
-      cwd: build,
-    })
+    await mustRun('pnpm', ['install', '--prod', '--ignore-workspace'], { cwd: build })
     await mustRun('cp', ['../.env', '.env'], { cwd: build })
     const refused = await run('node', ['bin/server.js'], { cwd: build, timeoutMs: 60_000 })
     assert.equal(refused.code, 1, `the example secrets are refused:\n${refused.output}`)
