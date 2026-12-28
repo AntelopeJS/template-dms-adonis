@@ -5,8 +5,11 @@ import { afterEach, describe, it, mock } from "node:test";
 import { HTTPResult, type RequestContext } from "@antelopejs/interface-api";
 import { GetMetadata } from "@antelopejs/interface-core";
 import { DataAPIMeta } from "@antelopejs/interface-data-api/metadata";
+import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TableViewMeta } from "@antelopejs/interface-dms/base/table-view";
+import * as realtime from "@antelopejs/interface-dms/realtime";
 import { Customer, CustomerModel } from "../crm/database";
+import { type Activity, ActivityModel } from "../dashboard/database";
 import { HelioSettings, HelioSettingsModel } from "../settings/database";
 import { buildDefaultSettings } from "../settings/defaults";
 import { settingsId } from "../settings/types";
@@ -51,6 +54,57 @@ function storeInvoices(...invoices: Partial<Invoice>[]) {
 }
 
 afterEach(() => mock.restoreAll());
+
+void describe("an invoice whose reference another one already had", () => {
+  void it("is still edited, its number left as it is", async () => {
+    const [current, other] = [
+      { number: "F-2026-0001", customer: "c1", vatRate: 0.21 },
+      { number: "FA-2026-0001", customer: "c1", vatRate: 0.21 },
+    ];
+    storeInvoices(current, other);
+    await assert.doesNotReject(edit(current, { number: "F-2026-0001" }));
+    await assert.rejects(edit(current, { number: "FA2026-0001" }), {
+      status: 400,
+    });
+  });
+});
+
+void describe("a new invoice under another number pattern", () => {
+  void it("is still numbered by a pattern that ends with ten digits of its own", async () => {
+    storeInvoices({ number: "0001/BE0123456749" });
+    storeRows(HelioSettingsModel, [
+      Object.assign(new HelioSettings(), buildDefaultSettings("default"), {
+        _id: settingsId("default"),
+        invoiceNumberPattern: "{SEQ:4}/BE0123456749",
+      }),
+    ]);
+    const body: Partial<Invoice> = { customer: "c1" };
+    await add(body);
+    assert.strictEqual(body.number, "0002/BE0123456749");
+  });
+
+  void it("is paid with a reference no other invoice has, once the pattern changed its letters", async () => {
+    storeInvoices(
+      { number: "F-2026-0001" },
+      { number: "F-2026-0002" },
+      { number: "FA-2025-0009" },
+    );
+    storeRows(HelioSettingsModel, [
+      Object.assign(new HelioSettings(), buildDefaultSettings("default"), {
+        _id: settingsId("default"),
+        invoiceNumberPattern: "FA-{YYYY}-{SEQ:4}",
+      }),
+    ]);
+    const issuedAt = new Date("2026-06-01T10:00:00Z");
+    const body: Partial<Invoice> = { customer: "c1", issuedAt };
+    await add(body);
+    assert.strictEqual(body.number, "FA-2026-0003");
+    await assert.rejects(add({ customer: "c1", number: "FA-2026-0001" }), {
+      status: 400,
+    });
+    await assert.doesNotReject(add({ customer: "c1", number: "FA-2026-0101" }));
+  });
+});
 
 void describe("a new invoice", () => {
   void it("gets the number, due date and VAT rate its row leaves empty", async () => {
@@ -123,6 +177,27 @@ void describe("a new invoice", () => {
       success: true,
       data: body.number,
     });
+  });
+
+  void it("reaches the activity feed when it is created paid, as when it is paid later", async () => {
+    storeInvoices(
+      { number: "F-2026-0001", customer: "c1", status: "paid" },
+      { number: "F-2026-0002", customer: "c1", status: "sent" },
+    );
+    const logged: Activity[] = [];
+    storeRows(ActivityModel, logged);
+    mock.method(realtime, "PublishMessage", async () => undefined);
+    for (const { _id, status } of await GetModel(
+      InvoiceModel,
+      "default",
+    ).getAll()) {
+      const afterWrite = await add({ customer: "c1", status });
+      await afterWrite?.({ _id, status });
+    }
+    assert.deepStrictEqual(
+      logged.map(({ type, link }) => [type, link.includes("i1")]),
+      [["invoice_paid", true]],
+    );
   });
 
   void it("is refused to a business at the rate of a home renovation", async () => {
