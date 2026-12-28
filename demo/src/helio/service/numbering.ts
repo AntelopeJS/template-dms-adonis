@@ -25,7 +25,9 @@ export const NUMBER_MAX_LENGTH = 12;
  * is a ticket an older import stored without one.
  */
 export async function nextTicketNumber(tenantId: string): Promise<string> {
-  const tickets = await GetModel(TicketModel, tenantId).getAll();
+  const tickets = await GetModel(TicketModel, tenantId)
+    .table.pluck("number")
+    .run();
   const numbers = tickets
     .map((ticket) => ticket.number)
     .filter(isText)
@@ -52,7 +54,9 @@ export async function assertUniqueNumber(
   ownId?: string,
 ): Promise<void> {
   if (!number) return;
-  const tickets = await GetModel(TicketModel, tenantId).getAll();
+  const tickets = await GetModel(TicketModel, tenantId)
+    .table.pluck("_id", "number")
+    .run();
   const isTaken = tickets.some(
     (ticket) =>
       ticket._id !== ownId &&
@@ -81,6 +85,11 @@ async function afterCreate(tenantId: string, id: string): Promise<void> {
   fireTicketOpened(tenantId, ticket);
 }
 
+/** Drops the spaces around the number a request body holds: one of spaces alone is then empty. */
+export function trimNumber(body: Partial<Pick<Ticket, "number">>): void {
+  if (isText(body.number)) body.number = body.number.trim();
+}
+
 /**
  * Fills in what the body of a new ticket leaves empty: the number, and the
  * holder when it names nobody (see defaultHolderFor). The table's `new` guard
@@ -92,6 +101,7 @@ export async function fillTicketDefaults(
   tenantId: string,
   body: Partial<Pick<Ticket, "number" | "assignee" | "priority">>,
 ): Promise<void> {
+  trimNumber(body);
   body.number ||= await nextTicketNumber(tenantId);
   body.assignee ||= await defaultHolderFor(tenantId, body.priority);
 }
