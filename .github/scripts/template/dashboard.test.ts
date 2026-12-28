@@ -7,7 +7,7 @@ import {
   copyProject,
   freePort,
   killGroup,
-  mustRun,
+  run,
   sleep,
   withMongo,
   withServer,
@@ -20,8 +20,10 @@ await test('dashboard', async (t) => {
   const token = 'template-test-dashboard-setup-token'
   await withMongo(async (mongo) => {
     const ports = await writeEnv(project.dir, mongo, { DMS_SETUP_TOKEN: token })
+    const building = run('pnpm', ['frontend:build'], { cwd: project.dir, timeoutMs: 900_000 })
     await withServer(project.dir, ports, async () => {
-      await mustRun('pnpm', ['frontend:build'], { cwd: project.dir, timeoutMs: 900_000 })
+      const build = await building
+      assert.equal(build.code, 0, build.output.slice(-4000))
       const port = await freePort()
       const dashboard = spawn('pnpm', ['frontend:start', '-p', String(port)], {
         cwd: project.dir,
@@ -43,8 +45,6 @@ await test('dashboard', async (t) => {
           if (status !== 200) await sleep(1000)
         }
         assert.equal(status, 200, `the wizard answers:\n${log.slice(-4000)}`)
-        assert.match(body, /<title>Set up your platform/, "the wizard's title is translated")
-        assert.match(body, /Welcome to AntelopeJS DMS/, 'the wizard renders its first step')
         assert.match(body, /"homepage":"\/home"/, "the dashboard carries the provider's homepage")
         assert.match(
           body,

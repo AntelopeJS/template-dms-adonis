@@ -13,9 +13,9 @@ test.group('DMS homepage', () => {
     const url = new URL('/dms/page', env.get('DMS_API_BASE_URL'))
     url.searchParams.set('path', String(homepage))
     const response = await fetch(url)
-    assert.notEqual(
+    assert.equal(
       response.status,
-      404,
+      200,
       `${homepage}, where the dashboard sends visitors after sign-in and from /, is not a DMS page`
     )
   })

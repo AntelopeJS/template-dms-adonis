@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { performance } from 'node:perf_hooks'
 import { test } from '@japa/runner'
 import app from '@adonisjs/core/services/app'
@@ -29,19 +30,16 @@ test.group('MongoDB unreachable', () => {
       },
     })
     try {
-      const elapsedMs = await new Promise<number>((resolve, reject) => {
-        let output = ''
-        const collect = (chunk: Buffer) => {
-          output += chunk.toString()
-          if (output.includes(SELECTION_ERROR)) resolve(performance.now() - startedAt)
-        }
-        server.stdout.on('data', collect)
-        server.stderr.on('data', collect)
-        server.on('error', reject)
-        server.on('close', () => reject(new Error(`exited without ${SELECTION_ERROR}:\n${output}`)))
-      })
+      let output = ''
+      const collect = (chunk: Buffer) => (output += chunk.toString())
+      server.stdout.on('data', collect)
+      server.stderr.on('data', collect)
+      await once(server, 'close')
 
-      assert.isBelow(elapsedMs, BUDGET_MS)
+      assert.isBelow(performance.now() - startedAt, BUDGET_MS)
+      assert.equal(server.exitCode, 1, output)
+      assert.include(output, SELECTION_ERROR)
+      assert.notInclude(output, 'started HTTP server')
     } finally {
       server.kill()
     }

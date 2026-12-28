@@ -44,8 +44,10 @@ jobs:
       # They run in a job of their own, split here into 11 shards by `node
       # --test-shard`; a scaffolded project keeps 1 shard. The journeys start
       # the server a user runs. The last shard also typechecks them and, on
-      # Linux, compares demo/ with template-dms-demo main, then runs the build,
-      # the only extra command a scaffolded project runs.
+      # Linux, compares demo/ with template-dms-demo main when the change
+      # touches demo/ or the sync scripts, and every night: a merge in that
+      # repository fails no other change here. Then it runs the build, the only
+      # extra command a scaffolded project runs.
       extra-commands-job: true
       extra-commands-shards: ${{ github.repository == 'AntelopeJS/template-dms-adonis' && 11 || 1 }}
       extra-commands: |
@@ -56,7 +58,9 @@ jobs:
           fi
           [ "${shard%/*}" = "${shard#*/}" ] || exit 0
           pnpm exec tsc -p .github/scripts/template
-          [ "${RUNNER_OS:-}" != Linux ] || pnpm demo:check
+          if [ "${RUNNER_OS:-}" = Linux ] && { [ "${ANTELOPEJS_CI_TIER:-}" = nightly ] || ! git diff --quiet HEAD^1 HEAD -- demo scripts; }; then
+            pnpm demo:check
+          fi
         fi
         pnpm build
       renovate-sync: false

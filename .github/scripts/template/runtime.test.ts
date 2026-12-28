@@ -25,6 +25,7 @@ await test('config-mapping', async (t) => {
   await withMongo(async (mongo) => {
     const ports = await writeEnv(project.dir, mongo, {
       DMS_CLIENT_BASE_URL: 'http://localhost:4242',
+      MONGODB_DATABASE: 'mapped',
     })
     await withServer(project.dir, ports, async (server) => {
       const info = await getJson(`${server.url}/dms/info`)
@@ -37,30 +38,12 @@ await test('config-mapping', async (t) => {
       const names = await databases(mongo)
       assert.deepEqual(
         names.filter((name) => !SYSTEM_DATABASES.includes(name)),
-        [DEFAULT_DATABASE],
-        'the only database the run created'
+        ['mapped'],
+        'the only database the run created is the configured one'
       )
-      const written = await collections(mongo, DEFAULT_DATABASE)
+      const written = await collections(mongo, 'mapped')
       assert.ok(
         written.includes('dms-core__users'),
-        'the DMS wrote its collections to the default database'
-      )
-    })
-  })
-})
-
-await test('database-override', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo, { MONGODB_DATABASE: 'mapped' })
-    await withServer(project.dir, ports, async () => {
-      const names = await databases(mongo)
-      assert.ok(names.includes('mapped'), 'the configured database exists')
-      assert.ok(!names.includes(DEFAULT_DATABASE), 'the default database was never created')
-      const mapped = await collections(mongo, 'mapped')
-      assert.ok(
-        mapped.includes('dms-core__users'),
         'the DMS wrote its collections to the configured database'
       )
     })
