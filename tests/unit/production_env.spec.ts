@@ -10,6 +10,8 @@ const BOOT_TIMEOUT_MS = 30_000
 /** The Stripe placeholders are left out: `@antelopejs/dms-saas` runs on them without a Stripe account. */
 const isSigningSecret = (name: string) => name.endsWith('_SECRET') && !name.startsWith('STRIPE_')
 
+const isPublished = ([name, value]: [string, string | undefined]) => isSigningSecret(name) && value
+
 const exampleEnv = async () => parseEnv(await readFile(app.makePath('.env.example'), 'utf8'))
 
 /** Starts a production server on the values of `.env.example` and returns its exit code and output. */
@@ -37,7 +39,9 @@ test.group('Production environment', () => {
   test('a production server refuses every secret .env.example publishes', async ({ assert }) => {
     const { code, output } = await startProduction()
     assert.equal(code, 1, output)
-    const published = Object.keys(await exampleEnv()).filter(isSigningSecret)
+    const published = Object.entries(await exampleEnv())
+      .filter(isPublished)
+      .map(([name]) => name)
     assert.isNotEmpty(published)
     assert.deepEqual(
       published.filter((name) => !output.includes(`"${name}"`)),
