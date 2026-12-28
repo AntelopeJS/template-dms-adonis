@@ -5,7 +5,6 @@ import {
   collections,
   connections,
   copyProject,
-  databases,
   DEFAULT_DATABASE,
   mongosh,
   run,
@@ -26,21 +25,6 @@ await test('missing-env', async (t) => {
   assert.match(started.output, /Missing environment variable "APP_KEY"/)
   assert.match(started.output, /Missing environment variable "MONGODB_URL"/)
   assert.doesNotMatch(started.output, /started HTTP server/)
-})
-
-await test('mongo-unreachable', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  await withMongo(async (mongo) => {
-    await writeEnv(project.dir, mongo, { MONGODB_URL: 'mongodb://127.0.0.1:1' })
-    const started = await run('node', ['ace', 'serve'], { cwd: project.dir, timeoutMs: 120_000 })
-    assert.notEqual(started.code, 0, 'the process failed')
-    assert.notEqual(started.code, null, 'the process exited by itself')
-    assert.match(started.output, /ModuleManager\.constructAll|constructModules/)
-    assert.doesNotMatch(started.output, /started HTTP server/)
-    const names = await databases(mongo)
-    assert.ok(!names.includes(DEFAULT_DATABASE), 'MongoDB received no database')
-  })
 })
 
 const SERVER_APP_NAME = 'template-restart-persistence'

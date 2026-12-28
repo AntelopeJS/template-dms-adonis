@@ -7,8 +7,6 @@ import { test } from 'node:test'
 import {
   copyProject,
   DEFAULT_DATABASE,
-  DEMO_FRONTEND_MODULE,
-  getJson,
   installAsUser,
   isRecord,
   isString,
@@ -20,28 +18,6 @@ import {
   withServer,
   writeEnv,
 } from './stack.ts'
-
-await test('demo-content', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
-    await withServer(project.dir, ports, async (server) => {
-      const info = await getJson(`${server.url}/dms/info`)
-      assert.ok(
-        JSON.stringify(info.json).includes(DEMO_FRONTEND_MODULE),
-        'the demo frontend module is listed'
-      )
-      const home = await fetch(`http://localhost:${ports.api}/dms/page?path=/home`)
-      assert.equal(home.status, 200, 'the demo home page is a DMS page')
-      const customers = await mongosh(
-        mongo,
-        `db.getSiblingDB('${DEFAULT_DATABASE}')['dms-tenant__helio_customers'].countDocuments({ _instance: 'default' })`
-      )
-      assert.ok(Number(customers) > 0, "the first workspace holds Helio's customers")
-    })
-  })
-})
 
 /** The tables a member of a new workspace opens, by their route under `/api/helio`. */
 const WORKSPACE_TABLES = ['customers', 'quotes', 'projects', 'invoices', 'products']

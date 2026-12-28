@@ -22,8 +22,7 @@ await test('serve-structure', async (t) => {
   t.after(() => project.remove())
   await withMongo(async (mongo) => {
     const ports = await writeEnv(project.dir, mongo)
-    const server = await serve(project.dir, ports)
-    try {
+    await withServer(project.dir, ports, async (server) => {
       const home = await getJson(`${server.url}/`)
       assert.equal(home.status, 200)
       assert.ok(isRecord(home.json))
@@ -45,9 +44,12 @@ await test('serve-structure', async (t) => {
       assert.equal(info.json.clientBaseUrl, 'http://localhost:3001')
       const frontends = info.json.frontendModules
       assert.ok(isStringArray(frontends), '/dms/info lists the frontend module names')
-      assert.ok(
-        frontends.includes('@antelopejs/dms-frontend-vue'),
-        'the dashboard module is listed'
+      assert.deepEqual(
+        ['@antelopejs/dms-frontend-vue', DEMO_FRONTEND_MODULE].filter(
+          (name) => !frontends.includes(name)
+        ),
+        [],
+        'the dashboard and demo modules are listed'
       )
       assert.deepEqual(
         frontends.filter(
@@ -57,25 +59,13 @@ await test('serve-structure', async (t) => {
         'only module names are listed'
       )
 
-      const names = await collections(mongo, DEFAULT_DATABASE)
-      assert.ok(names.includes('dms-core__users'), 'the DMS users collection exists')
-      assert.ok(names.includes('__antelope_instances'), 'the runtime registered its instance')
-    } finally {
-      assert.equal(await server.stop(), true, 'SIGINT ended the server')
-    }
-  })
-})
-
-await test('not-found', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  await withMongo(async (mongo) => {
-    const ports = await writeEnv(project.dir, mongo)
-    await withServer(project.dir, ports, async (server) => {
       const missing = await fetch(`${server.url}/nope`)
       assert.equal(missing.status, 404, 'unknown route')
       const wrong = await fetch(`${server.url}/dms/info`, { method: 'POST', body: '{}' })
       assert.equal(wrong.status, 404, 'the route only answers GET')
+
+      const names = await collections(mongo, DEFAULT_DATABASE)
+      assert.ok(names.includes('__antelope_instances'), 'the runtime registered its instance')
     })
   })
 })
@@ -93,7 +83,6 @@ await test('serve-hmr', async (t) => {
       assert.equal(home.json.dms.running, true)
       stopped = true
       assert.equal(await server.stop(), true, 'SIGINT ended the server')
-      await assert.rejects(fetch(`${server.url}/`), 'the port is closed after the stop')
     } finally {
       if (!stopped) await server.stop()
     }

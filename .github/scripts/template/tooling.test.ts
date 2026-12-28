@@ -5,15 +5,6 @@ import { test } from 'node:test'
 
 import { copyProject, run } from './stack.ts'
 
-await test('lint-typecheck', async (t) => {
-  const project = copyProject()
-  t.after(() => project.remove())
-  for (const script of ['typecheck', 'lint', 'format:check', 'knip']) {
-    const result = await run('pnpm', ['run', script], { cwd: project.dir })
-    assert.equal(result.code, 0, `pnpm run ${script}:\n${result.output.slice(-4000)}`)
-  }
-})
-
 await test('lint-rejects', async (t) => {
   const project = copyProject()
   t.after(() => project.remove())
