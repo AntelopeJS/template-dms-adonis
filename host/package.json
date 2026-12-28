@@ -1,10 +1,31 @@
 {
-  "name": "module-host",
+  "name": "@antelopejs/host",
   "version": "0.0.1",
   "private": true,
+  "description": "Runs the AntelopeJS DMS inside a Node server of another framework",
   "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "HOST.md",
+    "PROTOCOL.md"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./pages": {
+      "types": "./dist/pages/index.d.ts",
+      "default": "./dist/pages/index.js"
+    },
+    "./framework": {
+      "types": "./dist/pages/framework.d.ts",
+      "default": "./dist/pages/framework.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "prepare": "antelopejs-tsc",
     "build": "rimraf dist && antelopejs-tsc",
@@ -17,6 +38,9 @@
   "dependencies": {
     "@antelopejs/interface-api": "~0.4.0",
     "@antelopejs/interface-core": "~0.5.4",
+    "@antelopejs/interface-database": "~0.4.6",
+    "@antelopejs/interface-database-decorators": "~0.6.0",
+    "@antelopejs/interface-dms": "~0.23.0",
     "reflect-metadata": "^0.2.2",
     "zod": "^4.5.0"
   },

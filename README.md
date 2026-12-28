@@ -13,11 +13,11 @@ installer, translated in English and French.
 ## What it does
 
 - AdonisJS owns the process, with its HTTP server, signals, logger and
-  configuration. `providers/dms_provider.ts` starts and stops the DMS with it,
-  through the workspace package in `host/`. The AntelopeJS runtime
+  configuration. The provider of `@antelopejs/host-adonis` starts and stops the DMS
+  with it. The AntelopeJS runtime
   (`@antelopejs/core`) and its API server (`@antelopejs/api`) do not run.
-- The DMS answers on the port of AdonisJS. `app/middleware/dms_middleware.ts`
-  hands it the requests for its addresses. A route of your own at the same
+- The DMS answers on the port of AdonisJS. The middleware of
+  `@antelopejs/host-adonis` hands it the requests for its addresses. A route of your own at the same
   address wins.
 - The DMS modules are ordinary npm dependencies, listed with their configuration
   in `config/dms.ts`. The public options of the modules whose dashboard frontend
@@ -147,7 +147,7 @@ reaches no recipient. To send it for real, set
 warns about it at each start.
 
 To run the production build, `pnpm build` writes it to `build/`, with the demo
-module under `build/demo` and the DMS host under `build/host`:
+module under `build/demo` and the DMS host under `build/host` and `build/host-adonis`:
 
 ```bash
 pnpm build

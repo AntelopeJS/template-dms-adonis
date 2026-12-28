@@ -5,13 +5,14 @@ import type {
 } from "@adonisjs/lucid/types/model";
 import {
   assertOwnWorkspace,
-  changed,
+  type Condition,
   type DmsRequest,
+  likeText,
   namedRows,
   onlyRow,
-} from "./dms";
-import type { Page } from "./page";
-import { type Condition, likeText, type Values, valuesOf } from "./rows";
+  valuesOf,
+} from "@antelopejs/host/framework";
+import { changed, type Page, type Values } from "@antelopejs/host/pages";
 
 type Query<Model extends LucidModel> = ModelQueryBuilderContract<
   Model,

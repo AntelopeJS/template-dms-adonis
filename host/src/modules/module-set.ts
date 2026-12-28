@@ -57,7 +57,7 @@ interface HostedModule extends ModulePackage {
  * implements the interfaces `contract.ts` answers, as `@antelopejs/api` does.
  */
 const HOST = {
-  "module-host": { path: path.join(__dirname, "../..") },
+  "@antelopejs/host": { path: path.join(__dirname, "../..") },
 } satisfies ModuleEntries;
 
 /** How long the modules may finish their work before they stop, as on AntelopeJS. */
@@ -133,7 +133,7 @@ async function takeDown(
   try {
     await run(module, step);
   } catch (error) {
-    Logging.Error(`[module-host] ${module.id} failed to ${step}:`, error);
+    Logging.Error(`[@antelopejs/host] ${module.id} failed to ${step}:`, error);
   }
 }
 

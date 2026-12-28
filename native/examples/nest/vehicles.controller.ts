@@ -1,6 +1,6 @@
 import { Controller, Delete, Get, Post, Put } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import type { DmsRequest } from "dms-native";
+import type { DmsRequest } from "@antelopejs/host/pages";
 import { Can, Dms } from "dms-native/nest";
 import { findRow, findRows, listRows } from "dms-native/typeorm";
 import { Repository } from "typeorm";

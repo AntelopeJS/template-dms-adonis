@@ -21,7 +21,7 @@ const inSdk = (javascript: PlantedEdit, python: PlantedEdit): Edits => ({
 const everywhere = (edit: PlantedEdit) => inSdk(edit, edit);
 
 const ORM = {
-  adonis: "/native/dist/src/lucid.js",
+  adonis: "/host-adonis/dist/lucid.js",
   nest: "/native/dist/src/typeorm.js",
   python: "dms_native/sqlalchemy.py",
 };
@@ -46,7 +46,7 @@ export const NO_WORKSPACE_FILTER: Edits = {
 };
 
 const NEVER_FORGETS: PlantedEdit = {
-  file: "/native/dist/src/bridge/access.js",
+  file: "/host/dist/pages/bridge/access.js",
   find: "kept.clear()",
   replace: "undefined",
 };
@@ -67,7 +67,7 @@ export const NATIVE_PLANTS: NativePlant[] = [
     bug: "the routes skip the permission",
     edits: inSdk(
       {
-        file: "/native/dist/src/dms.js",
+        file: "/host/dist/pages/dms.js",
         find: "if (!(await (0, permissions_1.HasPermission)(permissions, permissionId)))",
         replace: "if (false)",
       },
@@ -125,7 +125,7 @@ export const NATIVE_PLANTS: NativePlant[] = [
     bug: "the search reads % as any text",
     edits: inSdk(
       {
-        file: "/native/dist/src/rows.js",
+        file: "/host/dist/pages/rows.js",
         find: "/[\\\\%_]/g",
         replace: "/[\\\\]/g",
       },
@@ -141,7 +141,7 @@ export const NATIVE_PLANTS: NativePlant[] = [
     bug: "a field the page does not show is let through",
     edits: inSdk(
       {
-        file: "/native/dist/src/rows.js",
+        file: "/host/dist/pages/rows.js",
         find: ".strictObject(Object.fromEntries(accepted))",
         replace: ".object(Object.fromEntries(accepted))",
       },
@@ -167,7 +167,7 @@ export const NATIVE_PLANTS: NativePlant[] = [
   {
     bug: "the export skips its permission",
     edits: everywhere({
-      file: "/native/dist/src/bridge/export.js",
+      file: "/host/dist/pages/bridge/export.js",
       find: '["list", "export"]',
       replace: '["list"]',
     }),
@@ -178,7 +178,7 @@ export const NATIVE_PLANTS: NativePlant[] = [
   {
     bug: "the export stops at its first page",
     edits: everywhere({
-      file: "/native/dist/src/bridge/export.js",
+      file: "/host/dist/pages/bridge/export.js",
       find: "results.length === 0 || read >= total",
       replace: "true",
     }),

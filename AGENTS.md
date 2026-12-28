@@ -7,9 +7,10 @@ It gives each module whose frontend reads its config the public options of
 `providers/public_module_options.ts`, as `config/dms.ts` does, so the dashboard and the runtime
 agree on the homepage, URLs and keys. `config/dms.ts` lists the
 modules and their configuration: the DMS modules are ordinary npm dependencies, and
-`template-dms-demo` is the local module in `demo/`. `providers/dms_provider.ts` starts them
-through `host/`, whose contract is `host/HOST.md`, and `app/middleware/dms_middleware.ts` hands
-them their requests. Application code imports the `@antelopejs/interface-*` packages and calls
+`template-dms-demo` is the local module in `demo/`. `@antelopejs/host-adonis`, in
+`host-adonis/`, starts them and hands them their requests, through `@antelopejs/host` in `host/`,
+whose contract is `host/HOST.md`. `host/PROTOCOL.md` describes the pages an application writes in
+its own framework. Application code imports the `@antelopejs/interface-*` packages and calls
 them; add each one to `package.json` in the range the DMS modules use.
 
 `demo/` holds the pages, seed data and frontend of the demo, Helio: `demo/src` is an

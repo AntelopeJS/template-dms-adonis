@@ -16,7 +16,7 @@ new Ignitor(APP_ROOT, {
         () => import("@adonisjs/core/providers/hash_provider"),
         () => import("../providers/config_provider.js"),
         () => import("@adonisjs/lucid/database_provider"),
-        () => import("../../../../providers/dms_provider.js"),
+        () => import("@antelopejs/host-adonis/dms_provider"),
       ],
       preloads: [
         () => import("../../../../start/kernel.js"),

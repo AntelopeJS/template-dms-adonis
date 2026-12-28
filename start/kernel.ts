@@ -5,7 +5,7 @@ server.errorHandler(() => import('#exceptions/handler'))
 
 server.use([
   () => import('#middleware/container_bindings_middleware'),
-  () => import('#middleware/dms_middleware'),
+  () => import('@antelopejs/host-adonis/dms_middleware'),
 ])
 
 router.use([() => import('@adonisjs/core/bodyparser_middleware')])

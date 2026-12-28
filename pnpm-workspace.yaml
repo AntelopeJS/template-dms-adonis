@@ -2,6 +2,7 @@ packages:
   - demo
   - demo/frontend-vue
   - host
+  - host-adonis
   - conformance
   - native
   - native/examples/adonis

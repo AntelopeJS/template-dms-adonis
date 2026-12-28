@@ -1,5 +1,5 @@
 import type { HttpContext } from "@adonisjs/core/http";
-import { findRow, findRows, listRows } from "dms-native/lucid";
+import { findRow, findRows, listRows } from "@antelopejs/host-adonis/lucid";
 import Vehicle from "../models/vehicle.js";
 
 export default class VehiclesController {

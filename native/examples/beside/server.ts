@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { format } from "node:util";
 import { conformanceModules } from "dms-conformance/modules";
-import { startModules } from "module-host";
+import { startModules } from "@antelopejs/host";
 
 /** The DMS on its own, beside an application written in another language. */
 async function main(): Promise<void> {
@@ -15,11 +15,8 @@ async function main(): Promise<void> {
   const dms = await startModules({
     modules: {
       ...conformanceModules({ pages: false, applicationUrl: DMS_APP_URL }),
-      "dms-native": {
-        path: path.join(__dirname, "../../.."),
-        config: { apps: { fleet: { key: DMS_APP_KEY, url: DMS_APP_URL } } },
-      },
     },
+    apps: { fleet: { key: DMS_APP_KEY, url: DMS_APP_URL } },
     cors: { allowedOrigins: [DMS_CLIENT_BASE_URL] },
     runtime: {
       dev: false,

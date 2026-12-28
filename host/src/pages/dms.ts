@@ -152,7 +152,7 @@ export function changed(page: Page, row: RowChange): void {
   };
   void record().catch((error: unknown) => {
     Logging.Error(
-      `[dms-native] a write of ${page.id} was not recorded:`,
+      `[@antelopejs/host] a write of ${page.id} was not recorded:`,
       error,
     );
   });

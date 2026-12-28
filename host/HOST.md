@@ -1,6 +1,6 @@
 # The host contract
 
-The DMS is a set of AntelopeJS modules. A host is the process that runs them. AntelopeJS is one host. This package, `module-host`, makes any Node server another: it needs no `@antelopejs/core` and no `@antelopejs/api`. `providers/dms_provider.ts` uses it in AdonisJS, and `conformance/src/hosts/dms-nest-module.ts` in NestJS on Express.
+The DMS is a set of AntelopeJS modules. A host is the process that runs them. AntelopeJS is one host. This package, `@antelopejs/host`, makes any Node server another: it needs no `@antelopejs/core` and no `@antelopejs/api`. `@antelopejs/host-adonis` uses it in AdonisJS, and `conformance/src/hosts/dms-nest-module.ts` in NestJS on Express.
 
 A module never names its host. It asks for five things through `@antelopejs/interface-api` and `@antelopejs/interface-core`, and `src/contract.ts` answers them.
 

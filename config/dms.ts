@@ -1,6 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import env from '#start/env'
-import type { DmsConfig } from '#providers/dms_provider'
+import type { DmsConfig } from '@antelopejs/host-adonis'
 import { publicModuleOptions } from '#providers/public_module_options'
 
 /** The SMTP server of the environment, or a temporary Ethereal test mailbox when it names none. */

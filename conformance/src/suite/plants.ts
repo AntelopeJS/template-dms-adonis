@@ -14,7 +14,7 @@ interface Plant {
 const onEveryHost = (edit: PlantedEdit): Plant["edits"] =>
   HOSTS.map((name) => [name, edit]);
 
-/** `module-host` runs this file, so each framework gets the bug. */
+/** `@antelopejs/host` runs this file, so each framework gets the bug. */
 const onFrameworks = (edit: PlantedEdit): Plant["edits"] =>
   FRAMEWORKS.map((name) => [name, edit]);
 

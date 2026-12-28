@@ -7,8 +7,9 @@
   "dependencies": {
     "@adonisjs/core": "^7.6.0",
     "@adonisjs/lucid": "^22.6.0",
+    "@antelopejs/host": "workspace:*",
+    "@antelopejs/host-adonis": "workspace:*",
     "dms-conformance": "workspace:*",
-    "dms-native": "workspace:*",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2"

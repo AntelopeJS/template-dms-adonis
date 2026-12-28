@@ -43,6 +43,11 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
   })
   .run(() => run())
   .catch(async (error: unknown) => {
+    if (error instanceof Error && error.name === 'MongoServerSelectionError') {
+      console.error(
+        'The tests need MongoDB at MONGODB_URL and none answered. Start it with `docker compose -f .github/compose.yml up -d --wait`.'
+      )
+    }
     await prettyPrintError(error)
     process.exit(1)
   })

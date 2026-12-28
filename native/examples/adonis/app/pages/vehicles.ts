@@ -1,4 +1,4 @@
-import { definePage } from "dms-native";
+import { definePage } from "@antelopejs/host/pages";
 
 export const vehicles = definePage({
   id: "fleet.vehicles",

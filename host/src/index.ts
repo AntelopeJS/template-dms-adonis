@@ -5,6 +5,7 @@ import type { Log } from "@antelopejs/interface-core/logging/listener";
 import type { RuntimeInfo } from "@antelopejs/interface-core/runtime";
 import { answerContract } from "./contract";
 import { type ModuleEntries, ModuleSet } from "./modules/module-set";
+import type { Apps } from "./pages/beside";
 import { HttpRoutes } from "./routing/http-routes";
 import { controllerOf } from "./routing/invoke-route";
 
@@ -16,6 +17,8 @@ export interface HostOptions {
   /** What `GetRuntimeInfo` tells them. `projectPath` is also where they are installed. */
   runtime: RuntimeInfo;
   cors?: CorsConfig;
+  /** Applications in another language that run beside this server. `PROTOCOL.md` says how they and the DMS talk. */
+  apps?: Apps;
   /** Receives what the modules log. `levelId` is an `interface-core` level: 40 is an error, 30 a warning, 20 information. */
   log: (entry: Log) => void;
 }
@@ -53,6 +56,10 @@ export async function startModules(
     modules,
   });
   await modules.start();
+  if (options.apps) {
+    const { serveApps } = await import("./pages/beside");
+    serveApps(options.apps);
+  }
   return {
     serves: (request) => http.serves(request),
     serve: (request, response) => http.serve(request, response),

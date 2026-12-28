@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ModuleEntries } from "module-host";
+import type { ModuleEntries } from "@antelopejs/host";
 import { z } from "zod";
 
 const Environment = z.object({
