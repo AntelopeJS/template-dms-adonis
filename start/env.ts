@@ -98,4 +98,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   STRIPE_SECRET_KEY: Env.schema.string(),
   STRIPE_PUBLISHABLE_KEY: Env.schema.string(),
   STRIPE_WEBHOOK_SECRET: Env.schema.string(),
+
+  /** The demo's monitoring webhook */
+  HELIO_MONITORING_WEBHOOK_SECRET: Env.schema.string.optional(),
 })
