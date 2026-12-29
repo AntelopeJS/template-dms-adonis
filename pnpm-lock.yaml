@@ -149,7 +149,7 @@ importers:
         version: 0.8.0(@antelopejs/interface-core@0.5.6)
       '@antelopejs/interface-dms-mailing':
         specifier: ~0.12.0
-        version: 0.12.0
+        version: 0.12.1
       '@antelopejs/interface-dms-marketing':
         specifier: ~0.11.0
         version: 0.11.0(@antelopejs/interface-core@0.5.6)
@@ -538,10 +538,6 @@ packages:
     engines: {node: '>=24'}
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.2
-
-  '@antelopejs/interface-dms-mailing@0.12.0':
-    resolution: {integrity: sha512-8HomjkqUXFdX2ZVU9iNDMy2tvSR6iKWUhe64l0IYCmI4S2Tptkt8DTqV1p/tm6n4DFyVGp1zhg6sgKVNil08LQ==}
-    engines: {node: '>=24'}
 
   '@antelopejs/interface-dms-mailing@0.12.1':
     resolution: {integrity: sha512-YBmPERq+GLuRRFCHMSZgCHZlBWLXeLvmJGgAwFG8ikXgE2ub9+rv3cg/ChPrVjzlPh06cy8cUsw7XpV6u4M5NA==}
@@ -6803,11 +6799,6 @@ snapshots:
   '@antelopejs/interface-dms-builder@0.10.0(@antelopejs/interface-core@0.5.6)':
     dependencies:
       '@antelopejs/interface-core': 0.5.6
-
-  '@antelopejs/interface-dms-mailing@0.12.0':
-    dependencies:
-      '@antelopejs/interface-core': 0.5.6
-      '@antelopejs/interface-email': 0.2.4(@antelopejs/interface-core@0.5.6)
 
   '@antelopejs/interface-dms-mailing@0.12.1':
     dependencies:
