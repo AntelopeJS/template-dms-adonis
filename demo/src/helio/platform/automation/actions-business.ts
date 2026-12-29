@@ -8,6 +8,7 @@ import { TenantModel } from "@antelopejs/interface-dms/db";
 import { PublishMessage } from "@antelopejs/interface-dms/realtime";
 import { CustomerModel, DealModel } from "../../crm/database";
 import { kickoffSearchText } from "../../crm/kickoff-step";
+import { HELIO_PAGES } from "../../dashboard/links";
 import { type Invoice, InvoiceModel } from "../../finance/database";
 import { recordReminder, sweepOverdueInvoices } from "../../finance/actions";
 import { daysLate } from "../../finance/due";
@@ -20,7 +21,6 @@ import {
   ProjectTaskModel,
 } from "../../projects/database";
 import { QuoteModel } from "../../sales/database";
-import { QUOTES_PAGE_URL } from "../../sales/links";
 import { currentSettings, reminderSteps } from "../../settings/current";
 import type { ReminderStep } from "../../settings/types";
 import { toEuros } from "../../shared/money";
@@ -333,7 +333,7 @@ const planKickoff: ActionType<{ quoteId?: string }, KickoffOutput> = {
         link: `${PROJECT_PAGE_URL}/${project._id}`,
       };
     }
-    const link = `${QUOTES_PAGE_URL}?record=${quote._id}`;
+    const link = `${HELIO_PAGES.quotes}?record=${quote._id}`;
     if (!quote.deal) {
       ctx.log("warn", `${quote.number} has no project nor deal to carry it`);
       return { target: "none", summary: who, link };

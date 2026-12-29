@@ -1,39 +1,31 @@
 import type { BannerContent } from "@antelopejs/interface-dms/base/banner";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
-import type { MeterSegment } from "@antelopejs/interface-dms/base/meter";
+import type { MeterProps } from "@antelopejs/interface-dms/base/meter";
 import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
-import type { Tone } from "@antelopejs/interface-dms/base/types";
 import { isBilled } from "../finance/kpis";
+import { formatAddress } from "../platform/mailing/format";
 import { formatVat } from "../settings/company";
 import type { TeamMember } from "../team/database";
 import {
-  addressLine,
   countTasks,
   invoiceTotals,
   isLate,
   type ProjectBundle,
 } from "./detail-data";
-import type { Project, ProjectStatus } from "./database";
+import type { Project } from "./database";
 import { directionsUrl, projectPageUrl, recordLink } from "./links";
 import { PROJECT_STATUSES, PROJECT_TYPES } from "./project-controller";
-
-/** The tone each project status is shown in. */
-const STATUS_TONES: Record<ProjectStatus, Tone> = {
-  planned: "neutral",
-  scheduled: "info",
-  in_progress: "primary",
-  inspection: "secondary",
-  done: "success",
-  on_hold: "warning",
-};
 
 const day = (date: Date) =>
   ({ type: "date", value: date.toISOString(), format: "medium" }) as const;
 
 const count = (value: number) => ({ type: "count", value }) as const;
 
+const statusOf = (status: string) =>
+  PROJECT_STATUSES.find((item) => item.value === status);
+
 export function statusLabel(status: string): string {
-  return PROJECT_STATUSES.find((item) => item.value === status)?.label ?? "";
+  return statusOf(status)?.label ?? "";
 }
 
 function typeLabel(type: string): string {
@@ -82,7 +74,8 @@ export function projectFacts(
     to: quote ? recordLink("quote", quote._id) : undefined,
     copy: Boolean(quote),
   };
-  const address = addressLine(project);
+  const address = formatAddress(project.address);
+  const status = statusOf(project.status);
   return [
     {
       id: "code",
@@ -111,9 +104,9 @@ export function projectFacts(
     {
       id: "status",
       label: "$helio.projects.columns.status",
-      value: statusLabel(project.status),
+      value: status?.label ?? "",
       type: "status",
-      tone: STATUS_TONES[project.status],
+      tone: status?.iconColor,
     },
     {
       id: "lead",
@@ -217,7 +210,7 @@ export function projectStats(
   const { access, project, tasks, invoices } = bundle;
   const counts = countTasks(tasks);
   const totals = invoiceTotals(invoices);
-  const status = PROJECT_STATUSES.find((item) => item.value === project.status);
+  const status = statusOf(project.status);
   const late = isLate(project);
   const invoiced: StatGroupItem = {
     id: "invoiced",
@@ -244,9 +237,9 @@ export function projectStats(
     {
       id: "status",
       icon: status?.icon,
-      tone: STATUS_TONES[project.status],
+      tone: status?.iconColor,
       eyebrow: "$helio.projects.detail.stats.status",
-      value: statusLabel(project.status),
+      value: status?.label ?? "",
       detail: late
         ? "$helio.projects.detail.stats.late"
         : {
@@ -302,19 +295,8 @@ function money(amountInCents: number) {
   return { type: "money", value: amountInCents, currency: "EUR" } as const;
 }
 
-/** The answer of the task board's meter. */
-export interface TaskMeter {
-  value: number;
-  max: number;
-  segments: MeterSegment[];
-  valueLabel: {
-    key: string;
-    params: Record<string, { type: "count"; value: number }>;
-  };
-}
-
 /** The task board as one stacked bar: done, in progress, to do. */
-export function taskMeter(bundle: Pick<ProjectBundle, "tasks">): TaskMeter {
+export function taskMeter(bundle: Pick<ProjectBundle, "tasks">): MeterProps {
   const counts = countTasks(bundle.tasks);
   return {
     value: counts.done,
@@ -352,17 +334,10 @@ export function taskMeter(bundle: Pick<ProjectBundle, "tasks">): TaskMeter {
   };
 }
 
-/** The answer of the invoicing meter. */
-export interface InvoicingMeter {
-  value: number;
-  max: number;
-  hint: { key: string; params: Record<string, ReturnType<typeof money>> };
-}
-
 /** How much of the budget (excl. VAT) was invoiced so far. */
 export function invoicingMeter(
   bundle: Pick<ProjectBundle, "project" | "invoices">,
-): InvoicingMeter {
+): MeterProps {
   const invoicedExcl = bundle.invoices
     .filter(isBilled)
     .reduce((total, invoice) => total + invoice.amountExcl, 0);

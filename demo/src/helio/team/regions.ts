@@ -1,4 +1,5 @@
 import { teamIdsByRole } from "../shared/roster";
+import type { TEAM_REGIONS } from "./controller";
 import { buildTeamMembers } from "./fixtures";
 
 /**
@@ -6,12 +7,7 @@ import { buildTeamMembers } from "./fixtures";
  * fixtures send the technicians of the customer's region first, so a crew from
  * Liège does not drive to Tournai while the Hainaut technician stays idle.
  */
-export type TeamRegion =
-  | "liege"
-  | "namur"
-  | "brussels"
-  | "hainaut"
-  | "luxembourg";
+export type TeamRegion = (typeof TEAM_REGIONS)[number]["value"];
 
 /**
  * The region of each province of a customer's address. Walloon Brabant has no

@@ -11,9 +11,10 @@ import {
 } from "@antelopejs/interface-dms/base/table-view";
 import type { User } from "@antelopejs/interface-dms/auth/db";
 import { AuthUserWithPermission } from "@antelopejs/interface-dms/guards";
+import { requireTableAction } from "../shared/table-access";
 import { countCustomerDeals } from "./customer-deals";
 import { hasCustomerRecords } from "./customer-records";
-import { customersTableAction } from "./customers-page";
+import { PageHelioCustomers } from "./customers-page";
 import { CustomerModel } from "./database";
 import { CRM_API } from "./links";
 import { WorkspaceId } from "../shared/workspace";
@@ -33,9 +34,10 @@ export class HelioCrmRoutes extends Controller(CRM_API) {
   @Get("customers/:id/delete-confirm")
   async deleteConfirm(
     @Parameter("id", "param") customerId: string,
-    @AuthUserWithPermission(customersTableAction("delete")) _user:
-      | boolean
-      | User,
+    @AuthUserWithPermission(
+      requireTableAction(PageHelioCustomers.table, "delete"),
+    )
+    _user: boolean | User,
   ): Promise<ConfirmDialogSerialized> {
     const customer = await GetModel(CustomerModel, this.tenantId).get(
       customerId,

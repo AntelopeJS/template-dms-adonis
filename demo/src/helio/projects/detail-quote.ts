@@ -1,17 +1,7 @@
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
-import type { Tone } from "@antelopejs/interface-dms/base/types";
-import type { Quote, QuoteStatus } from "../sales/database";
+import type { Quote } from "../sales/database";
 import { QUOTE_STATUSES } from "../sales/controller";
 import { recordLink } from "./links";
-
-/** The tone each quote status is shown in. */
-const QUOTE_TONES: Record<QuoteStatus, Tone> = {
-  draft: "neutral",
-  sent: "info",
-  accepted: "success",
-  rejected: "error",
-  expired: "warning",
-};
 
 /** One line of the quote, as the lines table lists it. */
 export interface QuoteLineRow {
@@ -43,7 +33,7 @@ export function quoteFacts(quote: Quote | undefined): KeyValueListItem[] {
       label: "$helio.projects.detail.quote.status",
       value: status?.label ?? quote.status,
       type: "status",
-      tone: QUOTE_TONES[quote.status],
+      tone: status?.iconColor,
     },
     {
       id: "issued",

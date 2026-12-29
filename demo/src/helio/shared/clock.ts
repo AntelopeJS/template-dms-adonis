@@ -58,3 +58,7 @@ export function helioSecret(name: string, bytes: number): string {
     .digest("hex")
     .slice(0, bytes * 2);
 }
+
+/** A composed date formatted to the day, for table cell sublines. */
+export const day = (date: Date) =>
+  ({ type: "date", value: date.toISOString(), format: "day" }) as const;

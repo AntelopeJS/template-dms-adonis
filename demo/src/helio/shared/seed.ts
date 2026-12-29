@@ -94,3 +94,19 @@ export function roundRatio(ratio: number): number {
 export function padId(prefix: string, index: number, width: number): string {
   return `${prefix}-${String(index).padStart(width, "0")}`;
 }
+
+/** Numbers seeded documents by issue date within each year: `Q-2026-0001`, … */
+export function numberByYear(
+  seeds: { issuedAt: Date; number: string }[],
+  prefix: string,
+): void {
+  const counters = new Map<number, number>();
+  for (const seed of [...seeds].sort(
+    (a, b) => a.issuedAt.getTime() - b.issuedAt.getTime(),
+  )) {
+    const year = seed.issuedAt.getFullYear();
+    const next = (counters.get(year) ?? 0) + 1;
+    counters.set(year, next);
+    seed.number = `${prefix}-${year}-${String(next).padStart(4, "0")}`;
+  }
+}

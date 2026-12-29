@@ -2,14 +2,6 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { regionOfProvince } from "./regions";
 
-const INHERITED_NAMES = [
-  "constructor",
-  "toString",
-  "valueOf",
-  "hasOwnProperty",
-  "__proto__",
-];
-
 void describe("regionOfProvince", () => {
   void it("maps each province of the table", () => {
     assert.strictEqual(regionOfProvince("Liège"), "liege");
@@ -24,7 +16,7 @@ void describe("regionOfProvince", () => {
   });
 
   void it("falls back to Liège for a province named like an Object member", () => {
-    for (const name of INHERITED_NAMES) {
+    for (const name of Object.getOwnPropertyNames(Object.prototype)) {
       assert.strictEqual(regionOfProvince(name), "liege", name);
     }
   });

@@ -470,14 +470,7 @@ class productDataAPI extends DataController(
     readonlyBehavior: FORMS_ONLY_VIEW,
     type: new DefaultDataTypes.SelectType({ items: [...STOCK_LEVELS] }),
     validate: false,
-    display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        in_stock: "success",
-        running_low: "warning",
-        reorder: "error",
-        not_stocked: "neutral",
-      },
-    }),
+    display: new DefaultDisplays.StatusPillDisplay(),
     size: 140,
   })
   @Access(AccessMode.ReadOnly)

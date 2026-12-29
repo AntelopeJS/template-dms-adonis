@@ -120,9 +120,7 @@ function withRawParent(
 
 /**
  * The data API of the product categories, behind the category table and the
- * product forms. Not exported on purpose: emitting a .d.ts for this class
- * would require naming types from the nested @antelopejs/interface-core
- * copies (TS2742), so `productCategoryController` is exported instead.
+ * product forms. Not exported on purpose (TS2742, see product-controller.ts).
  */
 @RegisterDataController()
 class productCategoryDataAPI extends DataController(

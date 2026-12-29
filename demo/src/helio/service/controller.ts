@@ -55,16 +55,13 @@ import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
 } from "./options";
-import { helioNow } from "../shared/clock";
+import { day, helioNow } from "../shared/clock";
 import { WorkspaceId, WorkspaceModel } from "../shared/workspace";
 
 export * from "./options";
 
 const HOUR_MS = 60 * 60 * 1000;
 const CLOSED: readonly string[] = ["resolved", "closed"];
-
-const day = (date: Date) =>
-  ({ type: "date", value: date.toISOString(), format: "day" }) as const;
 
 /**
  * The tickets' data controller: the generated routes of the desk table, the

@@ -1,11 +1,8 @@
 import { HTTPResult, type RequestContext } from "@antelopejs/interface-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { isNumber, isText } from "../shared/json";
-import { type ProjectTask, ProjectTaskModel } from "./database";
+import { POSITION_STEP, type ProjectTask, ProjectTaskModel } from "./database";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
-
-/** Positions are spaced by this step so a move lands between two rows. */
-const POSITION_STEP = 1000;
 
 /**
  * The "new" guard of a project's tasks table. A task always belongs to a

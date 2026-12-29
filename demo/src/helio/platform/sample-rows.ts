@@ -25,7 +25,7 @@ export function sampleRows(tenantId: string) {
     customers: withFirstContact(buildCustomers()).map((row) => ({
       ...row,
       _id: own(row._id),
-      owner: own(row.owner),
+      owner: ownIfAny(row.owner),
     })),
     deals: buildDeals().map((row) => ({
       ...row,

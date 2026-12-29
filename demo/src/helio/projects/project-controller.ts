@@ -42,7 +42,7 @@ function officeDay(value: FilterValue[0]): FilterValue[0] {
   return Number.isNaN(at) ? value : new Date(startOfLocalDay(at)).toISOString();
 }
 
-/** What Helio installs. Exported for the tabs, filters and charts. */
+/** What Helio installs. */
 export const PROJECT_TYPES = [
   {
     value: "residential_pv",
@@ -74,7 +74,7 @@ export const PROJECT_TYPES = [
   },
 ] as const;
 
-/** A project's progress, in order. Exported for the kanban, tabs and views. */
+/** A project's progress, in order. */
 export const PROJECT_STATUSES = [
   {
     value: "planned",
@@ -248,14 +248,6 @@ class projectDataAPI extends DataController(
     filterable: true,
     defaultValue: "planned",
     display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        planned: "neutral",
-        scheduled: "info",
-        in_progress: "primary",
-        inspection: "secondary",
-        done: "success",
-        on_hold: "warning",
-      },
       liveValues: ["in_progress"],
     }),
     size: 160,

@@ -118,9 +118,8 @@ const DEFAULT_COLOR = "#0284c7";
 
 /**
  * The team members' data controller. Its column groups split the generated
- * add/edit form into titled parts. It is not exported on purpose: emitting a .d.ts
- * for this class would require naming types from the nested
- * @antelopejs/interface-core copies (TS2742); `teamController` is exported instead.
+ * add/edit form into titled parts. Not exported on purpose (TS2742, see
+ * ../catalog/product-controller.ts).
  */
 @RegisterDataController()
 @ColumnGroup("identity", {
@@ -224,14 +223,7 @@ class teamDataAPI extends DataController(
     type: new DefaultDataTypes.SelectType({ items: [...TEAM_ROLES] }),
     filterable: true,
     defaultValue: "technician",
-    display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        manager: "warning",
-        sales: "info",
-        technician: "success",
-        office: "neutral",
-      },
-    }),
+    display: new DefaultDisplays.StatusPillDisplay(),
   })
   @Mandatory("new", "edit")
   @Access(AccessMode.ReadWrite)

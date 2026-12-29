@@ -1,7 +1,7 @@
 import type {
-  CustomerSeed as CustomerFacts,
-  DealSeed as DealFacts,
-} from "../crm/fixtures";
+  Customer as CustomerFacts,
+  Deal as DealFacts,
+} from "../crm/database";
 import {
   activeCustomers,
   customerFacts,
@@ -15,6 +15,7 @@ import {
   createRng,
   DAY_MS,
   daysFromNow,
+  numberByYear,
   perSeed,
   type Rng,
 } from "../shared/seed";
@@ -230,19 +231,6 @@ function otherQuotes(rng: Rng, firstIndex: number): QuoteDraft[] {
   return drafts;
 }
 
-/** Numbers the seeds by issue date within each year: Q-2026-0001, … */
-function numberQuotes(seeds: QuoteSeed[]): void {
-  const counters = new Map<number, number>();
-  for (const seed of [...seeds].sort(
-    (a, b) => a.issuedAt.getTime() - b.issuedAt.getTime(),
-  )) {
-    const year = seed.issuedAt.getFullYear();
-    const next = (counters.get(year) ?? 0) + 1;
-    counters.set(year, next);
-    seed.number = `Q-${year}-${String(next).padStart(4, "0")}`;
-  }
-}
-
 /**
  * The 150 quotes, `quote-001` … `quote-150`. Quotes 1–80 are the signed quotes
  * behind the 80 projects (see projects/plan.ts); the other 70 follow the open
@@ -254,6 +242,6 @@ export const buildQuotes = perSeed((): QuoteSeed[] => {
   const accepted = acceptedQuotes(rng);
   const drafts = [...accepted, ...otherQuotes(rng, accepted.length + 1)];
   const quotes = drafts.map((draft) => toSeed(rng, draft));
-  numberQuotes(quotes);
+  numberByYear(quotes, "Q");
   return quotes;
 });

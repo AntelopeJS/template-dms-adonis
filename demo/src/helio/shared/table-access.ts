@@ -5,6 +5,7 @@ import type {
 import { GetMetadata } from "@antelopejs/interface-core";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { User } from "@antelopejs/interface-dms/auth/db";
+import type { Action } from "@antelopejs/interface-dms/component";
 import {
   type TableView,
   TableViewMeta,
@@ -65,4 +66,17 @@ export function servePickerWith(
   table: ReturnType<typeof TableView>,
 ): void {
   GetMetadata(picker, TableViewMeta).addComponentBuilder(table, "read");
+}
+
+/**
+ * One of a table's own actions (`list`, `edit`, `delete`…): routes written by
+ * hand answer to the permission of the action they stand for.
+ */
+export function requireTableAction(
+  table: ReturnType<typeof TableView>,
+  id: string,
+): Action {
+  const action = table.getAction(id);
+  if (!action) throw new Error(`The table has no "${id}" action`);
+  return action;
 }

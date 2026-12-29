@@ -3,13 +3,6 @@ import { describe, it } from "node:test";
 import { renderProductVisual } from "./visuals";
 
 const SKU = "SKU-1";
-const INHERITED_NAMES = [
-  "constructor",
-  "toString",
-  "valueOf",
-  "hasOwnProperty",
-  "__proto__",
-];
 
 void describe("renderProductVisual", () => {
   void it("draws the pictogram of a known family", () => {
@@ -20,7 +13,7 @@ void describe("renderProductVisual", () => {
 
   void it("draws the services art for a family named like an Object member", () => {
     const services = renderProductVisual("cat-services", SKU);
-    for (const name of INHERITED_NAMES) {
+    for (const name of Object.getOwnPropertyNames(Object.prototype)) {
       assert.strictEqual(renderProductVisual(name, SKU), services, name);
     }
   });

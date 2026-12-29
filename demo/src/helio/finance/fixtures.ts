@@ -1,3 +1,4 @@
+import { addDays } from "../platform/saas/rows";
 import { buildSites, type SiteSeed } from "../monitoring/fixtures";
 import { customerFacts, isBusiness } from "../projects/crm-facts";
 import { nextWorkday, previousWorkday } from "../projects/calendar";
@@ -5,7 +6,13 @@ import { type ProjectPlan, projectPlans } from "../projects/plan";
 import { quoteTotals, VAT_BUSINESS, VAT_RESIDENTIAL } from "../sales/lines";
 import type { QuoteLine } from "../sales/database";
 import { COUNTS, invoiceId, PRODUCT_ROSTER } from "../shared/roster";
-import { createRng, DAY_MS, perSeed, type Rng } from "../shared/seed";
+import {
+  createRng,
+  DAY_MS,
+  numberByYear,
+  perSeed,
+  type Rng,
+} from "../shared/seed";
 import type { Invoice, PaymentMethod } from "./database";
 import { isPastDue } from "./due";
 import { helioNow } from "../shared/clock";
@@ -51,10 +58,6 @@ function daysAgo(date: Date): number {
   return (helioNow() - date.getTime()) / DAY_MS;
 }
 
-function plusDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * DAY_MS);
-}
-
 /**
  * The deposit invoice of a project, a 30% share issued shortly after its quote
  * is signed, and its balance invoice once installed (still a draft while the
@@ -71,7 +74,7 @@ function projectDrafts(plan: ProjectPlan): InvoiceDraft[] {
     vatRate: plan.vatRate,
   };
   const drafts: InvoiceDraft[] = [];
-  const depositAt = nextWorkday(plusDays(plan.signedAt, 2));
+  const depositAt = nextWorkday(addDays(plan.signedAt, 2));
   if (daysAgo(depositAt) > 0 && daysAgo(depositAt) < YEAR_DAYS) {
     drafts.push({
       ...base,
@@ -83,7 +86,7 @@ function projectDrafts(plan: ProjectPlan): InvoiceDraft[] {
     const balanceAt = previousWorkday(
       new Date(
         Math.min(
-          nextWorkday(plusDays(plan.end, 3)).getTime(),
+          nextWorkday(addDays(plan.end, 3)).getTime(),
           helioNow() - DAY_MS,
         ),
       ),
@@ -152,7 +155,7 @@ function serviceDraft(rng: Rng, site: SiteSeed): InvoiceDraft {
     amountExcl: quoteTotals(lines, vatRate).subtotal,
     vatRate,
     issuedAt: previousWorkday(
-      plusDays(new Date(helioNow()), -rng.int(1, Math.max(2, since))),
+      addDays(new Date(helioNow()), -rng.int(1, Math.max(2, since))),
     ),
   };
 }
@@ -222,7 +225,7 @@ function settle(
 }
 
 function toSeed(rng: Rng, draft: InvoiceDraft, index: number): InvoiceSeed {
-  const dueAt = plusDays(draft.issuedAt, draft.business ? 30 : 15);
+  const dueAt = addDays(draft.issuedAt, draft.business ? 30 : 15);
   const { status, paidAt } = settle(rng, draft, dueAt);
   const vatAmount = Math.round(draft.amountExcl * draft.vatRate);
   const total = draft.amountExcl + vatAmount;
@@ -264,15 +267,7 @@ function finish(seeds: InvoiceSeed[]): void {
       seed.paidAt = undefined;
       seed.amountDue = 0;
     });
-  const counters = new Map<number, number>();
-  for (const seed of [...seeds].sort(
-    (a, b) => a.issuedAt.getTime() - b.issuedAt.getTime(),
-  )) {
-    const year = seed.issuedAt.getFullYear();
-    const next = (counters.get(year) ?? 0) + 1;
-    counters.set(year, next);
-    seed.number = `F-${year}-${String(next).padStart(4, "0")}`;
-  }
+  numberByYear(seeds, "F");
 }
 
 /**

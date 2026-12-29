@@ -4,7 +4,7 @@ import {
   type TableViewRowActionOptions,
 } from "@antelopejs/interface-dms/base/table-view";
 import type { CustomRowAction } from "@antelopejs/interface-dms/base/types/row-action";
-import { CUSTOMERS_URL, PIPELINE_URL } from "../crm/links";
+import { HELIO_PAGES } from "../dashboard/links";
 import { quoteController, type QuoteRow } from "./controller";
 import { REASON_LENGTH } from "../shared/text-limits";
 import { quoteActionUrl } from "./links";
@@ -150,7 +150,10 @@ const openCustomer: CustomRowAction<QuoteRow> = {
   id: "customer",
   label: "$helio.sales.quotes.actions.customer",
   icon: "i-ph-user-circle",
-  target: { type: "page", url: `${CUSTOMERS_URL}?record={{row.customer._id}}` },
+  target: {
+    type: "page",
+    url: `${HELIO_PAGES.customers}?record={{row.customer._id}}`,
+  },
 };
 
 /** Opens the pipeline narrowed to the customer's deals (its `?customer=` filter). */
@@ -160,7 +163,7 @@ const openDeals: CustomRowAction<QuoteRow> = {
   icon: "i-ph-kanban",
   target: {
     type: "page",
-    url: `${PIPELINE_URL}?customer={{row.customer._id}}`,
+    url: `${HELIO_PAGES.pipeline}?customer={{row.customer._id}}`,
   },
 };
 

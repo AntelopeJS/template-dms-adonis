@@ -19,7 +19,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Marc Lejeune",
     city: "Herstal",
     segments: ["commerce", "photovoltaïque"],
-    domain: "boulangerie-lejeune.be",
+    domain: "boulangerie-lejeune.example",
     notes:
       "Fours électriques : forte consommation tôt le matin, intéressé par une batterie.",
   },
@@ -28,7 +28,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Benoît Collignon",
     city: "Ciney",
     segments: ["agriculture", "photovoltaïque"],
-    domain: "fermedutrybara.be",
+    domain: "fermedutrybara.example",
     isVip: true,
     notes: "Hangar de 900 m² orienté sud. Deuxième phase prévue sur l'étable.",
   },
@@ -37,7 +37,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Philippe Delvaux",
     city: "Seraing",
     segments: ["commerce", "borne"],
-    domain: "garage-delvaux.be",
+    domain: "garage-delvaux.example",
     notes:
       "Concession automobile : bornes pour la clientèle et le parc de démonstration.",
   },
@@ -46,7 +46,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Céline Hautot",
     city: "Esneux",
     segments: ["horeca", "photovoltaïque"],
-    domain: "brasserie-ourthe.be",
+    domain: "brasserie-ourthe.example",
     notes: "Groupe froid permanent, consommation stable toute l'année.",
   },
   {
@@ -54,7 +54,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Anne Mathieu",
     city: "Spa",
     segments: ["commerce", "entretien"],
-    domain: "veto-fagnes.be",
+    domain: "veto-fagnes.example",
     notes: "Contrat d'entretien annuel, très attentive au suivi de production.",
   },
   {
@@ -62,7 +62,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Didier Gilson",
     city: "Grâce-Hollogne",
     segments: ["industrie", "borne", "photovoltaïque"],
-    domain: "gilson-transports.be",
+    domain: "gilson-transports.example",
     isVip: true,
     notes:
       "Électrification progressive de la flotte de camionnettes. Décision au conseil d'administration.",
@@ -72,7 +72,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Michel Fontaine",
     city: "Namur",
     segments: ["copropriété", "photovoltaïque"],
-    domain: "syndic-fontaine.be",
+    domain: "syndic-fontaine.example",
     notes: "Copropriété de 24 lots, vote en assemblée générale de juin.",
   },
   {
@@ -80,7 +80,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Jean-Luc Lambotte",
     city: "Gembloux",
     segments: ["industrie", "photovoltaïque"],
-    domain: "menuiserie-lambotte.be",
+    domain: "menuiserie-lambotte.example",
     notes: "Atelier avec machines triphasées, toiture en bac acier.",
   },
   {
@@ -88,7 +88,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Sarah Rensonnet",
     city: "Spa",
     segments: ["horeca", "borne"],
-    domain: "val-ambleve.be",
+    domain: "val-ambleve.example",
     notes:
       "Souhaite des bornes pour la clientèle et un affichage de la production à l'accueil.",
   },
@@ -97,7 +97,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Isabelle Dethier",
     city: "Huy",
     segments: ["commerce"],
-    domain: "pharmacie-centrale-huy.be",
+    domain: "pharmacie-centrale-huy.example",
     notes: "Petite toiture plate, budget serré.",
   },
   {
@@ -105,7 +105,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Olivier Piron",
     city: "Dinant",
     segments: ["industrie", "photovoltaïque"],
-    domain: "carrieres-condroz.be",
+    domain: "carrieres-condroz.example",
     isVip: true,
     notes: "Projet au sol sur un ancien terril, permis d'urbanisme en cours.",
   },
@@ -114,7 +114,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Hélène Godart",
     city: "Jambes",
     segments: ["commerce"],
-    domain: "maison-godart.be",
+    domain: "maison-godart.example",
     notes: "Vitrines réfrigérées, ouverte sept jours sur sept.",
   },
   {
@@ -122,7 +122,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Véronique Lecomte",
     city: "Waremme",
     segments: ["photovoltaïque", "prime"],
-    domain: "saintjoseph-waremme.be",
+    domain: "saintjoseph-waremme.example",
     notes: "Dossier de subside UREBA à constituer.",
   },
   {
@@ -130,7 +130,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Thierry Hansen",
     city: "Flémalle",
     segments: ["industrie", "borne", "photovoltaïque"],
-    domain: "meuse-logistique.be",
+    domain: "meuse-logistique.example",
     isVip: true,
     notes:
       "Entrepôt de 6 000 m², toiture récente. Interlocuteur exigeant sur les délais.",
@@ -140,7 +140,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Laurent Wéry",
     city: "Ixelles",
     segments: ["photovoltaïque"],
-    domain: "arcadia-archi.be",
+    domain: "arcadia-archi.example",
     notes: "Prescripteur : recommande Helio à ses clients particuliers.",
   },
   {
@@ -148,7 +148,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Hélène Massart",
     city: "Marche-en-Famenne",
     segments: ["agriculture", "photovoltaïque"],
-    domain: "groschene.be",
+    domain: "groschene.example",
     notes: "Chambre froide et pasteurisateur, consommation en journée.",
   },
   {
@@ -156,7 +156,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Pascal Duchêne",
     city: "Charleroi",
     segments: ["industrie", "photovoltaïque"],
-    domain: "imprimerie-duchene.be",
+    domain: "imprimerie-duchene.example",
     isVip: true,
     notes: "Presses offset très énergivores, veut un monitoring détaillé.",
   },
@@ -165,7 +165,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Grégory Thiry",
     city: "Ans",
     segments: ["photovoltaïque", "prime"],
-    domain: "csmosan.be",
+    domain: "csmosan.example",
     notes: "Piscine et éclairage du terrain : gros talon de consommation.",
   },
   {
@@ -173,7 +173,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Sébastien Remacle",
     city: "Bastogne",
     segments: ["commerce"],
-    domain: "boucherie-remacle.be",
+    domain: "boucherie-remacle.example",
     notes: "Laboratoire de découpe réfrigéré.",
   },
   {
@@ -181,7 +181,7 @@ export const BUSINESSES: readonly BusinessSeed[] = [
     contactName: "Nathalie Gérard",
     city: "Liège",
     segments: ["industrie", "batterie", "photovoltaïque"],
-    domain: "dataliege.be",
+    domain: "dataliege.example",
     isVip: true,
     notes:
       "Salle serveurs : intéressée par le stockage pour l'écrêtage des pointes.",

@@ -104,8 +104,6 @@ export const OPEN_DEAL_STAGES: readonly DealStage[] = [
   "negotiation",
 ];
 
-export { STAGE_PROBABILITY } from "./fixtures";
-
 /** The reasons a lost deal can give, as the lost-reason select offers them. */
 export const LOST_REASONS = [
   {
@@ -257,15 +255,6 @@ class dealDataAPI extends DataController(
     filterable: true,
     defaultValue: "lead",
     display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        lead: "neutral",
-        qualified: "info",
-        site_visit: "info",
-        proposal: "primary",
-        negotiation: "warning",
-        won: "success",
-        lost: "error",
-      },
       subField: "stageDetail",
       subTone: "muted",
     }),
@@ -273,7 +262,7 @@ class dealDataAPI extends DataController(
   })
   @Mandatory("new", "edit")
   @Access(AccessMode.ReadWrite)
-  declare stage: string;
+  declare stage: DealStage;
 
   @Listable()
   @Sortable()
@@ -310,9 +299,9 @@ class dealDataAPI extends DataController(
 
   /**
    * Amount × probability, stored with the deal (`deal-derived.ts` keeps it in
-   * step on every write, and explains why it is not `@Computed`) so it lists,
-   * sorts and sums in the pipeline footer. Hidden on creation, when there is
-   * nothing to show yet, and shown read-only once the deal exists.
+   * step on every write) so it lists, sorts and sums in the pipeline footer.
+   * Hidden on creation, when there is nothing to show yet, and shown read-only
+   * once the deal exists.
    */
   @Listable()
   @Sortable()

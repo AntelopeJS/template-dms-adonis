@@ -155,7 +155,6 @@ export function countTasks(tasks: ProjectTask[]): TaskCounts {
 /** The sums of a project's invoices and the count of the overdue ones. */
 export interface InvoiceTotals {
   invoiced: number;
-  paid: number;
   due: number;
   overdue: number;
 }
@@ -167,23 +166,9 @@ export function invoiceTotals(invoices: Invoice[]): InvoiceTotals {
     rows.reduce((total, row) => total + pick(row), 0);
   return {
     invoiced: sum(billed, (row) => row.total),
-    paid: sum(
-      billed.filter((row) => row.status === "paid"),
-      (row) => row.total,
-    ),
     due: sum(billed, (row) => row.amountDue),
     overdue: billed.filter((row) => row.status === "overdue").length,
   };
-}
-
-/** The site address on one line, as a crew types it in a GPS. */
-export function addressLine(project: Project): string {
-  const { streetName, houseNumber, boxNumber, postalCode, city } =
-    project.address ?? {};
-  const box = boxNumber && `bte ${boxNumber}`;
-  const street = [streetName, houseNumber, box].filter(Boolean).join(" ");
-  const town = [postalCode, city].filter(Boolean).join(" ");
-  return [street, town].filter(Boolean).join(", ");
 }
 
 /** Whether the day of the planned end is over while the project is not finished. */

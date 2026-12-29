@@ -6,12 +6,7 @@ import { helioNow } from "../shared/clock";
 import { storeRows } from "../shared/stored-rows.test-helper";
 import { Customer } from "../crm/database";
 import { countActivity, projectActivity } from "./detail-activity";
-import {
-  addressLine,
-  invoiceTotals,
-  loadInvoices,
-  type ProjectBundle,
-} from "./detail-data";
+import { invoiceTotals, loadInvoices, type ProjectBundle } from "./detail-data";
 import { customerContact, invoicingMeter, projectFacts } from "./detail-facts";
 import { Project, type ProjectStatus } from "./database";
 import { TeamMember } from "../team/database";
@@ -63,10 +58,10 @@ void describe("the address of a site", () => {
       city: "Flémalle",
       countryCode: "BE",
     };
-    assert.strictEqual(
-      addressLine(Object.assign(new Project(), { address })),
-      "Rue des Écoles 10 bte 11, 4400 Flémalle",
-    );
+    const fact = projectFacts(
+      bundleOf({ project: Object.assign(new Project(), project, { address }) }),
+    ).find(({ id }) => id === "address");
+    assert.strictEqual(fact?.value, "Rue des Écoles 10 bte 11, 4400 Flémalle");
   });
 });
 
@@ -120,7 +115,6 @@ void describe("the invoiced figures of a project page", () => {
     const invoices = await loadInvoices(TENANT, project._id);
     assert.deepStrictEqual(invoiceTotals(invoices), {
       invoiced: 16_940,
-      paid: 12_100,
       due: 4840,
       overdue: 0,
     });

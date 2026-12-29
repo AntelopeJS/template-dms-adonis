@@ -1,5 +1,5 @@
 import type { QuoteLine } from "../sales/database";
-import type { CustomerSeed as CustomerFacts } from "../crm/fixtures";
+import type { Customer as CustomerFacts } from "../crm/database";
 import {
   buildLines,
   fitPvLines,

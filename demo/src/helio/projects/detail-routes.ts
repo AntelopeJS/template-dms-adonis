@@ -13,10 +13,10 @@ import { tableViewRowTopic } from "@antelopejs/interface-dms/base/table-view";
 import type { ConfirmDialog } from "@antelopejs/interface-dms/base/types";
 import { AuthUserWithPermission } from "@antelopejs/interface-dms/guards";
 import { PublishMessage } from "@antelopejs/interface-dms/realtime";
+import { formatAddress } from "../platform/mailing/format";
 import { logProjectStatus } from "./activity-log";
 import { countActivity, projectActivity } from "./detail-activity";
 import {
-  addressLine,
   assertAccess,
   callerAccess,
   countTasks,
@@ -286,7 +286,7 @@ export class HelioProjectDetailApi extends Controller(PROJECT_DETAIL_API) {
   ) {
     const project = await GetModel(ProjectModel, this.tenantId).get(id);
     const target = project
-      ? directionsUrl(addressLine(project))
+      ? directionsUrl(formatAddress(project.address))
       : PROJECTS_PAGE_URL;
     return new HTTPResult(
       200,

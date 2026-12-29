@@ -1,6 +1,7 @@
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type { MediaFolderDeclaration } from "@antelopejs/interface-dms-media";
-import { buildProjects, type ProjectSeed } from "../../projects/fixtures";
+import type { Project } from "../../projects/database";
+import { buildProjects } from "../../projects/fixtures";
 import type { ContractProject } from "./contracts";
 import { FOLDER_KEYS } from "./folders";
 import type { PhotoKind } from "./scenes";
@@ -20,14 +21,14 @@ export interface PhotoPlan {
  * crew takes on such a job (before, during, after, technical room).
  */
 export interface PhotoProject {
-  project: ProjectSeed;
+  project: Project;
   folder: MediaFolderDeclaration;
   photos: PhotoPlan[];
   customerName: string;
 }
 
 /** How many finished projects of each type get a photo folder. */
-const PICKS: ReadonlyArray<readonly [ProjectSeed["type"], number]> = [
+const PICKS: ReadonlyArray<readonly [Project["type"], number]> = [
   ["residential_pv", 3],
   ["commercial_pv", 1],
   ["battery", 1],
@@ -36,7 +37,7 @@ const PICKS: ReadonlyArray<readonly [ProjectSeed["type"], number]> = [
 
 type Shot = readonly [PhotoKind, string, (who: string) => string];
 
-const SHOTS: Record<ProjectSeed["type"], readonly Shot[]> = {
+const SHOTS: Record<Project["type"], readonly Shot[]> = {
   residential_pv: [
     [
       "house-before",
@@ -103,16 +104,16 @@ const SHOTS: Record<ProjectSeed["type"], readonly Shot[]> = {
 };
 
 /** "Installation photovoltaïque 9,5 kWc — Marie Simon" → "Marie Simon". */
-function customerOf(project: ProjectSeed): string {
+function customerOf(project: Project): string {
   const parts = project.name.split(" — ");
   return parts[parts.length - 1] ?? project.name;
 }
 
-function seedOf(project: ProjectSeed): number {
+function seedOf(project: Project): number {
   return 1000 + Number.parseInt(project._id.replace(/\D/g, ""), 10);
 }
 
-function photoProject(project: ProjectSeed): PhotoProject {
+function photoProject(project: Project): PhotoProject {
   const customerName = customerOf(project);
   const city = project.address.city;
   const folderKey = `${FOLDER_KEYS.photos}.${project._id}`;

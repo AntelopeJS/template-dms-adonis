@@ -55,13 +55,10 @@ import {
   VALIDITY_DAYS,
 } from "./options";
 import { lineText, otherLinesText } from "./summary";
-import { helioNow } from "../shared/clock";
+import { day, helioNow } from "../shared/clock";
 import { WorkspaceId, WorkspaceModel } from "../shared/workspace";
 
 export { QUOTE_STATUSES } from "./options";
-
-const day = (date: Date) =>
-  ({ type: "date", value: date.toISOString(), format: "day" }) as const;
 
 /**
  * For the fields the system writes (number, status, dates of the life cycle):

@@ -42,14 +42,6 @@ async function ownerOfQuote(
     accountOwner.get(quote.customer);
 }
 
-function signedIn(quotes: readonly Quote[], range: TimeRange): number {
-  return quotes.reduce(
-    (total, quote) =>
-      within(quote.signedAt, range) ? total + quote.subtotal : total,
-    0,
-  );
-}
-
 /**
  * One leaderboard row. It links to the pipeline filtered on the rep (its
  * `owner` query filter).
@@ -59,13 +51,18 @@ function repItem(
   quotes: readonly Quote[],
   period: Period,
 ): TopListItemPayload {
-  const value = signedIn(quotes, period.range);
+  const signedIn = (range: TimeRange) =>
+    sumByRange(
+      quotes,
+      [range],
+      (quote) => quote.signedAt,
+      (quote) => quote.subtotal,
+    )[0] ?? 0;
+  const value = signedIn(period.range);
   const count = quotes.filter((quote) =>
     within(quote.signedAt, period.range),
   ).length;
-  const previous = period.compare
-    ? signedIn(quotes, period.compare)
-    : undefined;
+  const previous = period.compare ? signedIn(period.compare) : undefined;
   return {
     id: member._id,
     title: member.name,

@@ -25,7 +25,7 @@ import {
   Select,
   TableViewRoutes,
 } from "@antelopejs/interface-dms/base/table-view";
-import { Customer, type CustomerKind, CustomerModel } from "./database";
+import { Customer, CustomerModel } from "./database";
 import { salesRepController } from "./sales-rep-controller";
 import { EMAIL_LENGTH, limited, NAME_LENGTH } from "../shared/text-limits";
 import { WorkspaceModel } from "../shared/workspace";
@@ -103,11 +103,6 @@ export const CUSTOMER_SEGMENTS = [
   "copropriété",
   "prime",
 ];
-
-const KIND_ICONS: Record<CustomerKind, string> = {
-  residential: "i-ph-house-line",
-  business: "i-ph-buildings",
-};
 
 /**
  * The customers table's data controller, served under `/api/helio/customers`.
@@ -195,9 +190,7 @@ class customerDataAPI extends DataController(
     }),
     filterable: true,
     defaultValue: "residential",
-    display: new DefaultDisplays.StatusPillDisplay({
-      tones: { residential: "info", business: "primary" },
-    }),
+    display: new DefaultDisplays.StatusPillDisplay(),
     size: 160,
   })
   @Mandatory("new", "edit")
@@ -415,7 +408,9 @@ class customerDataAPI extends DataController(
   @Listable(["kind"])
   @Access(AccessMode.ReadOnly)
   get kindIcon(): string {
-    return KIND_ICONS[this.table.kind];
+    return (
+      CUSTOMER_KINDS.find((item) => item.value === this.table.kind)?.icon ?? ""
+    );
   }
 
   /**

@@ -2,6 +2,7 @@ import type { MeterProps } from "@antelopejs/interface-dms/base/meter";
 import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
 import type { TopListItem } from "@antelopejs/interface-dms/base/top-list-card";
 import type { ComposedText } from "@antelopejs/interface-dms/base/types/composed-text";
+import { HELIO_PAGES } from "../dashboard/links";
 import type { Project } from "../projects/database";
 import type { Ticket, TicketStatus } from "../service/database";
 import { isDayOver, localTime } from "../shared/office-time";
@@ -34,10 +35,6 @@ const RUNNING_PROJECT_STATUSES = new Set(["in_progress", "inspection"]);
  * booked for December does not weigh on this fortnight.
  */
 const PLANNING_HORIZON_MS = 14 * 24 * 60 * 60 * 1000;
-
-/** Where the service desk and the projects live, for the cards' links. */
-const SERVICE_DESK_URL = "/helio/operations/service";
-const PROJECTS_URL = "/helio/operations/projects";
 
 const count = (value: number) => ({ type: "count", value }) as const;
 
@@ -165,7 +162,7 @@ export function teamStats(rows: WorkloadRows): StatGroupItem[] {
         params: { onSite: onSite.length, total: technicians.length },
       },
       detail: onSiteDetail(rows, "$helio.team.stats.on_site_detail"),
-      to: PROJECTS_URL,
+      to: HELIO_PAGES.projects,
     },
     {
       id: "tickets-per-tech",
@@ -178,7 +175,7 @@ export function teamStats(rows: WorkloadRows): StatGroupItem[] {
         params: { count: count(unassigned) },
       },
       detailTone: unassigned ? "error" : "neutral",
-      to: SERVICE_DESK_URL,
+      to: HELIO_PAGES.service,
     },
   ];
 }
@@ -216,7 +213,7 @@ export function ticketLoad(
       },
       value: held,
       avatar: avatarOf(member),
-      to: SERVICE_DESK_URL,
+      to: HELIO_PAGES.service,
     }));
 }
 
@@ -258,7 +255,7 @@ export function siteLoad(
       },
       value: lead + crew,
       avatar: avatarOf(member),
-      to: PROJECTS_URL,
+      to: HELIO_PAGES.projects,
     }));
 }
 

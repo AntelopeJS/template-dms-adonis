@@ -3,66 +3,26 @@ import { COUNTS, customerId, dealId, teamIdsByRole } from "../shared/roster";
 import { fromEuros, toEuros } from "../shared/money";
 import {
   createRng,
-  DAY_MS,
   daysFromNow,
   perSeed,
   type Rng,
   roundRatio,
 } from "../shared/seed";
-import type { CustomerKind, DealStage, LeadSource } from "./database";
+import type { Customer, Deal, DealStage, LeadSource } from "./database";
 import { BUSINESSES, type BusinessSeed } from "./seed-businesses";
 import {
   FIRST_NAMES,
   LAST_NAMES,
   LOCALITIES,
   type Locality,
-  localityIndex,
   MAIL_DOMAINS,
   NEXT_STEPS,
   RESIDENTIAL_NOTES,
 } from "./seed-data";
 import { helioNow } from "../shared/clock";
 
-export interface CustomerSeed {
-  _id: string;
-  kind: CustomerKind;
-  name: string;
-  vatNumber?: string;
-  contactName: string;
-  email: string;
-  phone: string;
-  address: DefaultDataTypes.Address;
-  segments: string[];
-  source: LeadSource;
-  isVip: boolean;
-  owner: string;
-  website?: string;
-  notes?: string;
-  createdAt: Date;
-  isArchived: boolean;
-}
-
-export interface DealSeed {
-  _id: string;
-  title: string;
-  customer: string;
-  /** The customer's name, stored so the pipeline search finds it. */
-  customerName: string;
-  owner: string;
-  stage: DealStage;
-  /** Amount excluding VAT, in euro cents. */
-  amount: number;
-  probability: number;
-  /** amount × probability in euro cents, stored so the pipeline lists and sums it. */
-  weightedAmount: number;
-  /** Neither won nor lost, stored so the pipeline views filter on it. */
-  isOpen: boolean;
-  source: LeadSource;
-  expectedClose: Date;
-  lastActivityAt: Date;
-  nextStep?: string;
-  lostReason?: string;
-}
+export type CustomerSeed = Pick<Customer, keyof Customer>;
+type DealSeed = Pick<Deal, keyof Deal>;
 
 /** The won deals are deal-001 … deal-0NN, oldest first. */
 export const WON_DEAL_COUNT = 40;
@@ -142,15 +102,6 @@ function landline(rng: Rng, province: string): string {
   return area.length === 1
     ? `+32 ${area} ${lead}${middle} ${tail}`
     : `+32 ${area} ${middle} ${tail}`;
-}
-
-/**
- * The businesses' names read as Belgian domains (garage-delvaux.be); their
- * e-mail and website use the reserved `.example` top-level domain instead, so
- * no seeded address or link points at a real company.
- */
-function fictionalDomain(domain: string): string {
-  return domain.replace(/\.[a-z]+$/, ".example");
 }
 
 /**
@@ -235,7 +186,7 @@ function businessCustomer(
   business: BusinessSeed,
   rng: Rng,
 ): CustomerSeed {
-  const locality = LOCALITIES[localityIndex(business.city)];
+  const locality = LOCALITIES.find((entry) => entry.city === business.city);
   if (!locality) throw new Error(`Unknown locality ${business.city}`);
   const [contactFirst = "contact"] = business.contactName.split(" ");
   return {
@@ -244,14 +195,14 @@ function businessCustomer(
     name: business.name,
     vatNumber: vatNumber(index),
     contactName: business.contactName,
-    email: `${slug(contactFirst)}@${fictionalDomain(business.domain)}`,
+    email: `${slug(contactFirst)}@${business.domain}`,
     phone: landline(rng, locality.province),
     address: address(rng, locality),
     segments: [...business.segments],
     source: rng.weighted(SOURCES),
     isVip: business.isVip ?? false,
     owner: rng.chance(0.7) ? KEY_ACCOUNT_MANAGER : rng.pick(SALES_REPS),
-    website: `https://www.${fictionalDomain(business.domain)}`,
+    website: `https://www.${business.domain}`,
     notes: `<p>${business.notes}</p>`,
     createdAt: daysFromNow(-rng.int(30, 1100), rng.int(8, 18)),
     isArchived: ARCHIVED.has(index),
@@ -261,8 +212,7 @@ function businessCustomer(
 /**
  * The 60 generated customers: every third one is a business. They are
  * deterministic (a seeded PRNG) with dates relative to now, so other domains
- * read them through this function, {@link buildDeals} and {@link wonDeals} to
- * stay coherent.
+ * read them through this function and {@link buildDeals} to stay coherent.
  */
 export const buildCustomers = perSeed((): CustomerSeed[] =>
   Array.from({ length: COUNTS.customers }, (_, offset) => {
@@ -297,7 +247,7 @@ function decimal(value: number): string {
   return value.toFixed(1).replace(".", ",");
 }
 
-function dealAmount(rng: Rng, customer: CustomerSeed): number {
+function dealAmount(rng: Rng, customer: Customer): number {
   if (customer.kind === "residential") {
     const euros = rng.int(6000, customer.isVip ? 25_000 : 19_000);
     return fromEuros(Math.round(euros / 50) * 50);
@@ -308,7 +258,7 @@ function dealAmount(rng: Rng, customer: CustomerSeed): number {
   return fromEuros(Math.round(euros / 100) * 100);
 }
 
-function dealTitle(rng: Rng, customer: CustomerSeed, amount: number): string {
+function dealTitle(rng: Rng, customer: Customer, amount: number): string {
   if (customer.kind === "residential") {
     const kwp = decimal(Math.min(Math.max(toEuros(amount) / 1900, 3), 12));
     return rng.pick([
@@ -350,7 +300,7 @@ function minutesAgo(minutes: number): Date {
 
 interface DealDraft {
   index: number;
-  customer: CustomerSeed;
+  customer: Customer;
   stage: DealStage;
   rng: Rng;
 }
@@ -363,7 +313,7 @@ function baseDeal({ index, customer, stage, rng }: DealDraft): DealSeed {
     title: dealTitle(rng, customer, amount),
     customer: customer._id,
     customerName: customer.name,
-    owner: customer.owner,
+    owner: customer.owner ?? KEY_ACCOUNT_MANAGER,
     stage,
     amount,
     probability: STAGE_PROBABILITY[stage],
@@ -433,7 +383,7 @@ function openDeal(draft: DealDraft): DealSeed {
 export const buildDeals = perSeed((): DealSeed[] => {
   const customers = buildCustomers();
   const active = customers.filter((customer) => !customer.isArchived);
-  const at = (list: CustomerSeed[], position: number): CustomerSeed => {
+  const at = (list: Customer[], position: number): Customer => {
     const customer = list[position % list.length];
     if (!customer) throw new Error("No customer to attach a deal to");
     return customer;
@@ -475,46 +425,3 @@ export const buildDeals = perSeed((): DealSeed[] => {
     weightedAmount: Math.round(deal.amount * deal.probability),
   }));
 });
-
-export interface WonDealFact {
-  dealId: string;
-  customerId: string;
-  customerKind: CustomerKind;
-  owner: string;
-  title: string;
-  /** Amount excluding VAT, in euro cents. */
-  amount: number;
-  /** When the deal was signed (its expectedClose). */
-  closedAt: Date;
-}
-
-/** deal-001 … deal-040 with what accepted quotes and projects need, oldest first. */
-export function wonDeals(): WonDealFact[] {
-  const customers = new Map(
-    buildCustomers().map((customer) => [customer._id, customer]),
-  );
-  return buildDeals()
-    .filter((deal) => deal.stage === "won")
-    .map((deal) => ({
-      dealId: deal._id,
-      customerId: deal.customer,
-      customerKind: customers.get(deal.customer)?.kind ?? "residential",
-      owner: deal.owner,
-      title: deal.title,
-      amount: deal.amount,
-      closedAt: deal.expectedClose,
-    }));
-}
-
-/** The customer of won deal `index` (1 … WON_DEAL_COUNT). */
-export function wonDealCustomer(index: number): string {
-  const deal = buildDeals()[index - 1];
-  if (!deal || deal.stage !== "won")
-    throw new Error(`deal-${index} is not a won deal`);
-  return deal.customer;
-}
-
-/** Days between a won deal's signature and now, handy to age its project. */
-export function daysSinceWon(fact: WonDealFact): number {
-  return Math.round((helioNow() - fact.closedAt.getTime()) / DAY_MS);
-}

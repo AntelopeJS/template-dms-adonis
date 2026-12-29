@@ -12,20 +12,15 @@ import type { DefaultDataTypes } from "@antelopejs/interface-dms/base/data-types
 import { TENANT_SCHEMA_NAME } from "@antelopejs/interface-dms/constants";
 import { TeamMember } from "../team/database";
 import { helioNow } from "../shared/clock";
+import type { CUSTOMER_KINDS, LEAD_SOURCES } from "./customer-controller";
+import type { DEAL_STAGES } from "./deal-controller";
 
 const CUSTOMERS_TABLE = "helio_customers";
 const DEALS_TABLE = "helio_deals";
 
-export type CustomerKind = "residential" | "business";
-export type LeadSource = "website" | "referral" | "fair" | "partner" | "phone";
-export type DealStage =
-  | "lead"
-  | "qualified"
-  | "site_visit"
-  | "proposal"
-  | "negotiation"
-  | "won"
-  | "lost";
+export type CustomerKind = (typeof CUSTOMER_KINDS)[number]["value"];
+export type LeadSource = (typeof LEAD_SOURCES)[number]["value"];
+export type DealStage = (typeof DEAL_STAGES)[number]["value"];
 
 /** Households and companies Helio sells to. */
 @RegisterTable(CUSTOMERS_TABLE, TENANT_SCHEMA_NAME)

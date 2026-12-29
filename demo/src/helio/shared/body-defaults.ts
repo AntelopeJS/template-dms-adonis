@@ -44,12 +44,9 @@ function isJsonObject(value: unknown): value is JsonObject {
 export function readBody(raw: Buffer | string): JsonObject | undefined {
   try {
     const parsed: unknown = JSON.parse(raw.toString());
-    return isJsonObject(parsed)
-      ? Object.fromEntries(Object.entries(parsed))
-      : undefined;
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined;
-    throw error;
+    return isJsonObject(parsed) ? parsed : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -87,24 +84,10 @@ export function withBodyDefaults(
       const body = readBody(raw);
       const permissions = await callerPermissions(ctx, rest[0]);
       if (!body || !(await mayRun(permissions, this.constructor, "add"))) {
-        const untouched: unknown = route.func.call(
-          this,
-          ctx,
-          params,
-          raw,
-          ...rest,
-        );
-        return untouched;
+        return route.func.call(this, ctx, params, raw, ...rest);
       }
       await fill(body, await resolveRequestTenantId(ctx));
-      const created: unknown = route.func.call(
-        this,
-        ctx,
-        params,
-        body,
-        ...rest,
-      );
-      return created;
+      return route.func.call(this, ctx, params, body, ...rest);
     },
   };
 }

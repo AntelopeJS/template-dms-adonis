@@ -1,17 +1,8 @@
 import type { Tone } from "@antelopejs/interface-dms/base/types";
 import { HELIO_PAGES } from "./links";
+import type { ACTIVITY_TYPES } from "./options";
 
-export type ActivityType =
-  | "deal_won"
-  | "quote_sent"
-  | "quote_accepted"
-  | "project_started"
-  | "project_done"
-  | "ticket_opened"
-  | "ticket_resolved"
-  | "ticket_reopened"
-  | "invoice_paid"
-  | "invoice_overdue";
+export type ActivityType = (typeof ACTIVITY_TYPES)[number]["value"];
 
 /**
  * Dashboard paths the feed links to, by record kind; `{id}` is the record's

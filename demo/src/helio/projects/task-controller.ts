@@ -28,7 +28,7 @@ import { ProjectTask, ProjectTaskModel } from "./database";
 import { projectController } from "./project-controller";
 import { WorkspaceModel } from "../shared/workspace";
 
-/** A task's state on the project board. Exported for tabs and kanban columns. */
+/** A task's state on the project board. */
 export const PROJECT_TASK_STATUSES = [
   {
     value: "todo",
