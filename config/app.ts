@@ -1,9 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/core/http'
 
-/**
- * The configuration settings used by the HTTP server
- */
 export const http = defineConfig({
   generateRequestId: true,
   allowMethodSpoofing: false,
@@ -14,9 +11,6 @@ export const http = defineConfig({
    */
   useAsyncLocalStorage: false,
 
-  /**
-   * Manage cookies configuration.
-   */
   cookie: {
     domain: '',
     path: '/',

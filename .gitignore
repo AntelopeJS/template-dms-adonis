@@ -12,10 +12,6 @@ tmp
 # Frontend assets compiled code
 public/assets
 
-# Build tools specific
-npm-debug.log
-yarn-error.log
-
 # Editors specific
 .fleet
 .idea

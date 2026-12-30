@@ -60,12 +60,12 @@ async function copyWorkingTree(target: string): Promise<void> {
 }
 
 /**
- * Scaffolds the project once for every test file, the way a user does: `ajs project init
- * --template` from an offline interfaces manifest listing the working tree, then `pnpm install
- * --frozen-lockfile`. `ajs` runs with a HOME of its own, so the user's `ajs` configuration is
- * left alone, and with the caller's pnpm store, which the later installs of the tests share. Both
- * installs run as on GitHub Actions, where `demo/prepare-types.mts` writes no real types: a test
- * that reads them runs `installAsUser` in its copy.
+ * Scaffolds the project once per test run for every test file to copy, the way a user does: `ajs
+ * project init --template` from an offline interfaces manifest listing the working tree, then
+ * `pnpm install --frozen-lockfile`. `ajs` runs with a HOME of its own, so the user's `ajs`
+ * configuration is left alone, and with the caller's pnpm store, which the later installs of the
+ * tests share. Both installs run as on GitHub Actions, where `demo/prepare-types.mts` writes no
+ * real types: a test that reads them runs `installAsUser` in its copy.
  */
 export async function globalSetup(): Promise<void> {
   const folder = mkdtempSync(
@@ -106,13 +106,11 @@ export async function globalSetup(): Promise<void> {
     {
       cwd: folder,
       env,
-      timeoutMs: 600_000,
     }
   )
   await mustRun('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], {
     cwd: join(folder, 'scaffold'),
     env: onActions,
-    timeoutMs: 600_000,
   })
 }
 
