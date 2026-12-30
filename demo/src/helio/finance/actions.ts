@@ -4,8 +4,10 @@ import { mailInvoiceReminder } from "../platform/mailing/send";
 import { CustomerModel } from "../crm/database";
 import { type ActivityEntry, logActivity } from "../dashboard/log";
 import { teamIdsByRole } from "../shared/roster";
+import { moveStatus } from "../shared/move-status";
 import { rowId } from "../shared/row-id";
 import { DAY_MS } from "../shared/seed";
+import { PAYMENT_METHODS } from "./controller";
 import {
   type Invoice,
   InvoiceModel,
@@ -38,7 +40,7 @@ async function readById<T extends { _id: string }>(
  * Logs invoice events to the dashboard's activity feed, each named
  * "F-2026-0315 · customer".
  */
-export async function logInvoiceEvents(
+async function logInvoiceEvents(
   tenantId: string,
   type: "invoice_paid" | "invoice_overdue",
   invoices: readonly Invoice[],
@@ -70,12 +72,7 @@ export async function logInvoicePaid(
 }
 
 /** Statuses an invoice can be paid from: issued, not settled. */
-export const PAYABLE_STATUSES = ["sent", "overdue"] as const;
-const PAYMENT_METHOD_VALUES: readonly string[] = [
-  "transfer",
-  "direct_debit",
-  "card",
-];
+const PAYABLE_STATUSES: readonly InvoiceStatus[] = ["sent", "overdue"];
 
 /** The values of the "Mark as paid" confirmation. */
 export interface PaymentInput {
@@ -83,12 +80,8 @@ export interface PaymentInput {
   paidAt?: string;
 }
 
-const isPayable = (invoice: Invoice): boolean =>
-  PAYABLE_STATUSES.some((status) => status === invoice.status);
-
-function isPaymentMethod(value: string): value is PaymentMethod {
-  return PAYMENT_METHOD_VALUES.includes(value);
-}
+export const isPayable = (invoice: Invoice): boolean =>
+  PAYABLE_STATUSES.includes(invoice.status);
 
 /**
  * A payment is dated today when the dialog leaves the date empty. An invalid
@@ -128,11 +121,16 @@ function assertPaymentNotTooEarly(paidAt: Date, invoices: Invoice[]): void {
 }
 
 function paymentMethod(raw: string | undefined): PaymentMethod {
-  if (raw && isPaymentMethod(raw)) return raw;
+  const match = PAYMENT_METHODS.find((item) => item.value === raw);
+  if (match) return match.value;
   throw new HTTPResult(HTTP_BAD_REQUEST, {
     message: "$helio.finance.invoices.markPaid.methodRequired",
     field: "paymentMethod",
   });
+}
+
+function assertSomeMoved(invoices: Invoice[], message: string): void {
+  if (invoices.length === 0) throw new HTTPResult(HTTP_CONFLICT, { message });
 }
 
 /** The invoices `ids` names that `accepts` keeps, each once however often it is named. */
@@ -147,32 +145,7 @@ async function pickInvoices(
     .filter((invoice): invoice is Invoice => !!invoice && accepts(invoice));
 }
 
-/**
- * Writes `status` and `patch` on an invoice that still has the status it was
- * read in, and answers whether it did. A payment, a cancellation and the sweep
- * may all have read it at once: the database lets one through.
- */
-async function moveInvoice(
-  tenantId: string,
-  invoice: Invoice,
-  status: InvoiceStatus,
-  patch: Partial<Invoice> = {},
-): Promise<boolean> {
-  const outcome = await GetModel(InvoiceModel, tenantId)
-    .table.atomicMutation(invoice._id, {
-      type: "update",
-      revisionField: "status",
-      expectedRevision: invoice.status,
-      nextRevision: status,
-      patch,
-    })
-    .run();
-  if (outcome === "unknown")
-    throw new Error(`Invoice ${invoice._id}: write outcome unknown`);
-  return outcome === "applied";
-}
-
-/** Moves each of `invoices` with `moveInvoice`, and answers those it moved. */
+/** Moves each of `invoices` with `moveStatus`, and answers those it moved. */
 async function moveInvoices(
   tenantId: string,
   invoices: Invoice[],
@@ -180,7 +153,9 @@ async function moveInvoices(
   patch?: Partial<Invoice>,
 ): Promise<Invoice[]> {
   const moved = await Promise.all(
-    invoices.map((invoice) => moveInvoice(tenantId, invoice, status, patch)),
+    invoices.map((invoice) =>
+      moveStatus(InvoiceModel, tenantId, invoice, status, patch),
+    ),
   );
   return invoices.filter((_, index) => moved[index]);
 }
@@ -205,11 +180,7 @@ export async function markInvoicesPaid(
     amountDue: 0,
     paymentMethod: method,
   });
-  if (invoices.length === 0) {
-    throw new HTTPResult(HTTP_CONFLICT, {
-      message: "$helio.finance.invoices.markPaid.nothing",
-    });
-  }
+  assertSomeMoved(invoices, "$helio.finance.invoices.markPaid.nothing");
   await logInvoiceEvents(tenantId, "invoice_paid", invoices);
   return invoices.length;
 }
@@ -269,11 +240,7 @@ export async function remindInvoices(
     [...new Set(ids)].map((id) => recordReminder(tenantId, id)),
   );
   const invoices = recorded.filter((invoice) => invoice !== undefined);
-  if (invoices.length === 0) {
-    throw new HTTPResult(HTTP_CONFLICT, {
-      message: "$helio.finance.invoices.remind.nothing",
-    });
-  }
+  assertSomeMoved(invoices, "$helio.finance.invoices.remind.nothing");
   for (const invoice of invoices) {
     void mailInvoiceReminder(tenantId, invoice, invoice.reminderCount ?? 1);
   }
@@ -295,11 +262,7 @@ export async function cancelInvoices(
     "cancelled",
     { amountDue: 0 },
   );
-  if (invoices.length === 0) {
-    throw new HTTPResult(HTTP_CONFLICT, {
-      message: "$helio.finance.invoices.cancel.nothing",
-    });
-  }
+  assertSomeMoved(invoices, "$helio.finance.invoices.cancel.nothing");
   return invoices.length;
 }
 

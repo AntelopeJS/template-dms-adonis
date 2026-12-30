@@ -9,7 +9,6 @@ import {
 } from "@antelopejs/interface-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import type { Action } from "@antelopejs/interface-dms/component";
 import {
   type ConfirmDialogSerialized,
   serializeConfirmDialog,
@@ -18,39 +17,33 @@ import { AuthUserWithPermission } from "@antelopejs/interface-dms/guards";
 import { ProductModel } from "../catalog/database";
 import { CustomerModel, DealModel } from "../crm/database";
 import { fireQuoteAccepted } from "../platform/automation/events";
+import { quotePortalUrl } from "../platform/mailing/mails";
 import { mailQuoteAccepted, mailQuoteSent } from "../platform/mailing/send";
-import { readCompanyIdentity } from "../settings/company";
+import { companyIdentity } from "../settings/company";
+import { currentSettings } from "../settings/current";
 import { DAY_MS } from "../shared/seed";
 import { type Quote, QuoteModel, type QuoteStatus } from "./database";
 import { renderQuoteDocument } from "./document";
 import { expireLapsedQuotes } from "./expiry";
 import { quoteAccepted, quoteSent } from "./lifecycle";
 import { documentLanguage } from "./document-texts";
-import { PORTAL_BASE_URL, QUOTE_ACTIONS_API } from "./links";
+import { QUOTE_ACTIONS_API } from "./links";
 import { VALIDITY_DAYS } from "./options";
 import { PageHelioQuotes } from "./page";
 import { attachment } from "../shared/attachment";
 import { helioNow } from "../shared/clock";
 import { isText, type JsonValue } from "../shared/json";
+import { moveStatus } from "../shared/move-status";
+import { requireTableAction } from "../shared/table-access";
 import { REASON_LENGTH } from "../shared/text-limits";
 import { WorkspaceId } from "../shared/workspace";
 
-interface RejectBody {
-  reason?: JsonValue;
-}
-
 /**
- * An action of the quotes table, whose permissions guard these routes: reading
- * a quote (its document, its link) takes `list`, moving it along its life cycle
- * takes `edit`.
+ * The permissions guarding these routes: reading a quote (its document, its
+ * link) takes `list`, moving it along its life cycle takes `edit`.
  */
-function tableAction(id: string): Action {
-  const action = PageHelioQuotes.table.getAction(id);
-  if (!action) throw new Error(`The quotes table has no '${id}' action`);
-  return action;
-}
-const canRead = tableAction("list");
-const canEdit = tableAction("edit");
+const canRead = requireTableAction(PageHelioQuotes.table, "list");
+const canEdit = requireTableAction(PageHelioQuotes.table, "edit");
 
 function refuse(status: number, message: string): HTTPResult {
   return new HTTPResult(status, { message });
@@ -69,15 +62,12 @@ async function findQuote(tenantId: string, id: QueryValue): Promise<Quote> {
  * What a status change says when the quote no longer stands in the status it
  * needs: a stale table (another user just sent it) gets a clear message.
  */
-const NOT_IN_STATUS = new Map<QuoteStatus, string>([
-  ["draft", "$helio.sales.quotes.errors.notDraft"],
-  ["sent", "$helio.sales.quotes.errors.notSent"],
-]);
-
 const notInStatus = (status: QuoteStatus): HTTPResult =>
   refuse(
     409,
-    NOT_IN_STATUS.get(status) ?? "$helio.sales.quotes.errors.notSent",
+    status === "draft"
+      ? "$helio.sales.quotes.errors.notDraft"
+      : "$helio.sales.quotes.errors.notSent",
   );
 
 async function quoteIn(
@@ -102,18 +92,8 @@ async function moveQuote(
   status: QuoteStatus,
   patch: Partial<Quote>,
 ): Promise<void> {
-  const outcome = await GetModel(QuoteModel, tenantId)
-    .table.atomicMutation(quote._id, {
-      type: "update",
-      revisionField: "status",
-      expectedRevision: quote.status,
-      nextRevision: status,
-      patch,
-    })
-    .run();
-  if (outcome === "unknown")
-    throw new Error(`Quote ${quote._id}: write outcome unknown`);
-  if (outcome !== "applied") throw notInStatus(quote.status);
+  if (!(await moveStatus(QuoteModel, tenantId, quote, status, patch)))
+    throw notInStatus(quote.status);
 }
 
 /** The reason typed when rejecting a quote, refused (400) when the quote could not keep it. */
@@ -256,7 +236,7 @@ export class HelioQuoteRoutes extends Controller(QUOTE_ACTIONS_API) {
   @Post("reject")
   async reject(
     @Parameter("id", "query") id: QueryValue,
-    @JSONBody() body: RejectBody | undefined,
+    @JSONBody() body: { reason?: JsonValue } | undefined,
     @AuthUserWithPermission(canEdit) _user: User,
   ): Promise<{ ok: true }> {
     const quote = await quoteIn(this.tenantId, id, "sent");
@@ -283,9 +263,7 @@ export class HelioQuoteRoutes extends Controller(QUOTE_ACTIONS_API) {
     if (quote.status === "draft" || !quote.portalToken) {
       throw refuse(409, "$helio.sales.quotes.errors.noPortalLink");
     }
-    return {
-      url: `${PORTAL_BASE_URL}/${encodeURIComponent(quote.number)}?t=${quote.portalToken}`,
-    };
+    return { url: quotePortalUrl(quote) };
   }
 
   /** The quote as a PDF, in the reader's language. */
@@ -305,7 +283,7 @@ export class HelioQuoteRoutes extends Controller(QUOTE_ACTIONS_API) {
     ]);
     const pdf = renderQuoteDocument({
       skus: new Map(products.map(({ _id, sku }) => [_id, sku])),
-      company: await readCompanyIdentity(this.tenantId),
+      company: companyIdentity(await currentSettings(this.tenantId)),
       quote,
       customer,
       dealTitle: deal?.title,

@@ -12,8 +12,9 @@ import {
 import { currentSettings } from "../settings/current";
 import { DEFAULT_BRAND_COLOR } from "../settings/defaults";
 import { toEuros } from "../shared/money";
+import { escapeHtml } from "../shared/html";
 import { OFFICE_TIME_ZONE } from "../shared/office-time";
-import type { HelioSettingsValues, InvoicingSettings } from "../settings/types";
+import type { HelioSettingsValues } from "../settings/types";
 import { type DocumentTexts, documentTexts } from "./document-texts";
 
 interface DocumentParty {
@@ -23,7 +24,6 @@ interface DocumentParty {
   contactName?: string;
   vatNumber?: string | null;
   address?: DefaultDataTypes.Address;
-  email?: string;
 }
 
 interface DocumentData {
@@ -32,27 +32,13 @@ interface DocumentData {
   company: CompanyIdentity;
   /** The footer and late-payment terms of the Settings page. */
   terms: Pick<
-    InvoicingSettings,
+    HelioSettingsValues,
     "invoiceFooter" | "lateInterestRate" | "recoveryFee"
   >;
   customer: DocumentParty;
   projectCode?: string;
   quoteNumber?: string;
 }
-
-const HTML_ESCAPES: ReadonlyMap<string, string> = new Map([
-  ["&", "&amp;"],
-  ["<", "&lt;"],
-  [">", "&gt;"],
-  ['"', "&quot;"],
-  ["'", "&#39;"],
-]);
-
-const escapeHtml = (value: string | number | undefined): string =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (char) => HTML_ESCAPES.get(char) ?? char,
-  );
 
 const fill = (template: string, values: ReadonlyMap<string, string>): string =>
   template.replace(
@@ -106,11 +92,7 @@ export async function loadDocumentData(
   return {
     invoice,
     company: companyIdentity(settings),
-    terms: {
-      invoiceFooter: settings.invoiceFooter,
-      lateInterestRate: settings.lateInterestRate,
-      recoveryFee: settings.recoveryFee,
-    },
+    terms: settings,
     customer: customer ?? { name: invoice.customer },
     projectCode: project?.code,
     quoteNumber: quote?.number,
@@ -204,11 +186,7 @@ function linesBlock(data: DocumentData, texts: DocumentTexts): string {
     : texts.serviceLine;
   const vatLabel = `${texts.vat} ${format.percent(invoice.vatRate)}`;
   const paid =
-    invoice.status === "paid"
-      ? invoice.total
-      : invoice.status === "cancelled"
-        ? 0
-        : invoice.total - invoice.amountDue;
+    invoice.status === "cancelled" ? 0 : invoice.total - invoice.amountDue;
   const totals: Array<[string, number, string?]> = [
     [texts.amountExcl, invoice.amountExcl],
     [vatLabel, invoice.vatAmount],
@@ -230,14 +208,12 @@ function paymentBlock(data: DocumentData, texts: DocumentTexts): string {
   const { invoice } = data;
   const format = formatters(texts);
   if (invoice.status === "paid") {
-    const method =
-      texts.methods[invoice.paymentMethod] ?? invoice.paymentMethod;
     return `<section class="payment"><h3>${escapeHtml(texts.paymentTitle)}</h3><p>${escapeHtml(
       fill(
         texts.paidOn,
         new Map([
           ["date", format.date(invoice.paidAt)],
-          ["method", method],
+          ["method", texts.methods[invoice.paymentMethod]],
         ]),
       ),
     )}</p></section>`;

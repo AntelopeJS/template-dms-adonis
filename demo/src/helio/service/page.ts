@@ -19,12 +19,8 @@ import {
 import { QuickAction } from "@antelopejs/interface-dms/quick-actions";
 import { helioOperationsCategory } from "../category";
 import { helioQuickActions } from "../shared/quick-actions";
-import {
-  assertCanRun,
-  assertCanWriteTickets,
-  setTicketWriteAction,
-} from "./access";
-import { logTicketReopened, ticketClosed } from "./activity";
+import { assertCan } from "./access";
+import { logTicketsReopened, ticketClosed } from "./activity";
 import { ticketAssigneeController, ticketHolders } from "./assignees";
 import { ticketController } from "./controller";
 import { TicketModel } from "./database";
@@ -34,7 +30,11 @@ import {
   retireHighestNumber,
   trimNumber,
 } from "./numbering";
-import { SERVICE_DESK_PATH, SERVICE_TOPIC } from "./options";
+import {
+  isClosedTicketStatus,
+  SERVICE_DESK_PATH,
+  SERVICE_TOPIC,
+} from "./options";
 import { assertSiteOfCustomer } from "./site-rule";
 import { readServiceLevels } from "./sla";
 import { serviceStats } from "./stats";
@@ -49,11 +49,6 @@ import { openWorkspace } from "../platform/workspace-data";
 import { servePickerWith } from "../shared/table-access";
 import { WorkspaceId } from "../shared/workspace";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
-
-const route = (path: string) => pageRoutePath(SERVICE_DESK_PATH, path);
-
-const isClosing = (status: string | undefined): boolean =>
-  status === "resolved" || status === "closed";
 
 /**
  * The after-sales desk: the tickets as they arrive (a live page, the
@@ -88,7 +83,7 @@ export class PageHelioService extends PageController(
     layout: "cards",
     columns: 4,
     label: "$helio.service.stats.label",
-    fetchUrl: route("/stats"),
+    fetchUrl: pageRoutePath(SERVICE_DESK_PATH, "/stats"),
     realtimeTopic: SERVICE_TOPIC,
     skeletonCount: 4,
   });
@@ -129,7 +124,7 @@ export class PageHelioService extends PageController(
     liveHold: {
       whileOnScreen: true,
       whileSearching: true,
-      missedLabel: "$helio.service.live.newTickets",
+      missedLabel: "$helio.service.live.missed",
     },
     queryParamFilters: {
       ticket: {
@@ -199,10 +194,16 @@ export class PageHelioService extends PageController(
         }
         const { status } = body;
         if (status === undefined) return undefined;
-        if (isClosing(status) && !isClosing(current.status))
-          return () => ticketClosed(tenantId, id, status);
-        if (!isClosing(status) && isClosing(current.status))
-          return () => logTicketReopened(tenantId, id);
+        if (
+          isClosedTicketStatus(status) &&
+          !isClosedTicketStatus(current.status)
+        )
+          return (ticket) => ticketClosed(tenantId, ticket);
+        if (
+          !isClosedTicketStatus(status) &&
+          isClosedTicketStatus(current.status)
+        )
+          return (ticket) => logTicketsReopened(tenantId, [ticket]);
         return undefined;
       },
     },
@@ -248,20 +249,16 @@ export class PageHelioService extends PageController(
     @Context() ctx: RequestContext,
     @AuthUser() user: User,
   ): Promise<ConfirmDialogSerialized> {
-    await assertCanWriteTickets(ctx, user);
+    await assertCan(ticketController, "edit", ctx, user);
     return serializeConfirmDialog(
       assignDialog(await ticketHolders(this.tenantId)),
     );
   }
 }
 
-setTicketWriteAction(PageHelioService.table.getAction("edit"));
-
-/** The desk table's `list` action, which the menu badge count requires. */
-const listTickets = PageHelioService.table.getAction("list");
 PageHelioService.table.navBadge({
   count: async (ctx, user) => {
-    await assertCanRun(listTickets, ctx, user);
+    await assertCan(ticketController, "list", ctx, user);
     const tenantId = await openWorkspace(getRequestTenantId(ctx));
     const open = await GetModel(TicketModel, tenantId)
       .table.filter((ticket) => ticket.key("resolvedAt").default(null).eq(null))

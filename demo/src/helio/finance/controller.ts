@@ -24,9 +24,10 @@ import {
   TableViewRoutes,
 } from "@antelopejs/interface-dms/base/table-view";
 import { ACTIVE_CUSTOMERS, customerController } from "../crm/controller";
-import { projectController } from "../projects/controller";
+import { projectController } from "../projects/project-controller";
 import { quoteController } from "../sales/controller";
 import { VAT_RESIDENTIAL } from "../sales/lines";
+import { composedDay as day } from "../shared/composed-day";
 import { DAY_MS } from "../shared/seed";
 import { Invoice, InvoiceModel, type InvoiceStatus } from "./database";
 import { daysLate } from "./due";
@@ -34,7 +35,7 @@ import { inTurn } from "./numbering";
 import { helioNow } from "../shared/clock";
 import { WorkspaceModel } from "../shared/workspace";
 
-/** An invoice's life. Exported for the status tabs, nav badge and row rules. */
+/** An invoice's life. Exported for the status tabs and nav badge. */
 export const INVOICE_STATUSES = [
   {
     value: "draft",
@@ -93,9 +94,6 @@ export const PAYMENT_METHODS = [
 
 /** Statuses for which nothing is left to pay. */
 const SETTLED: readonly string[] = ["paid", "cancelled"];
-
-const day = (date: Date) =>
-  ({ type: "date", value: date.toISOString(), format: "day" }) as const;
 
 /**
  * The Data API controller of the invoices. Not exported on purpose: emitting a
@@ -206,13 +204,6 @@ class invoiceDataAPI extends DataController(
     filterable: true,
     defaultValue: "draft",
     display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        draft: "neutral",
-        sent: "info",
-        overdue: "error",
-        paid: "success",
-        cancelled: "neutral",
-      },
       subField: "statusDetail",
       subTone: "muted",
     }),

@@ -1,12 +1,4 @@
-import { GetModel } from "@antelopejs/interface-database-decorators";
-import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import { HelioSettingsModel } from "./database";
-import { buildDefaultSettings } from "./defaults";
-import {
-  type CompanySettings,
-  type InvoicingSettings,
-  settingsId,
-} from "./types";
+import type { HelioSettingsValues } from "./types";
 
 /**
  * The issuer block of a document, as printed (quotes, invoices, e-mails). It is
@@ -37,7 +29,7 @@ export interface CompanyIdentity {
 }
 
 type IdentitySource = Pick<
-  CompanySettings,
+  HelioSettingsValues,
   | "companyName"
   | "vatNumber"
   | "address"
@@ -46,8 +38,9 @@ type IdentitySource = Pick<
   | "website"
   | "brandColor"
   | "tagline"
-> &
-  Pick<InvoicingSettings, "iban" | "bic">;
+  | "iban"
+  | "bic"
+>;
 
 /** Formats a VAT number the way Belgian documents write it: BE0742318065 → BE 0742.318.065. */
 export function formatVat(vat: string): string {
@@ -84,19 +77,4 @@ export function companyIdentity(source: IdentitySource): CompanyIdentity {
     brandColor: source.brandColor,
     tagline: source.tagline ?? {},
   };
-}
-
-/** The identity the demo starts with (the settings defaults). */
-export const DEFAULT_COMPANY: CompanyIdentity = companyIdentity(
-  buildDefaultSettings(DEFAULT_TENANT_ID),
-);
-
-/** The identity as currently saved on the Settings page. */
-export async function readCompanyIdentity(
-  tenantId: string,
-): Promise<CompanyIdentity> {
-  const stored = await GetModel(HelioSettingsModel, tenantId).get(
-    settingsId(tenantId),
-  );
-  return stored ? companyIdentity(stored) : DEFAULT_COMPANY;
 }

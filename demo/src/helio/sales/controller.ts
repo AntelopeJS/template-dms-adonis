@@ -33,7 +33,7 @@ import {
   ReadonlyBehaviorType,
 } from "@antelopejs/interface-dms/base/types";
 import { resolveRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
-import { onSaleProductController } from "../catalog/controller";
+import { onSaleProductController } from "../catalog/on-sale-controller";
 import {
   ACTIVE_CUSTOMERS,
   customerController,
@@ -56,12 +56,8 @@ import {
 } from "./options";
 import { lineText, otherLinesText } from "./summary";
 import { helioNow } from "../shared/clock";
+import { composedDay as day } from "../shared/composed-day";
 import { WorkspaceId, WorkspaceModel } from "../shared/workspace";
-
-export { QUOTE_STATUSES } from "./options";
-
-const day = (date: Date) =>
-  ({ type: "date", value: date.toISOString(), format: "day" }) as const;
 
 /**
  * For the fields the system writes (number, status, dates of the life cycle):
@@ -238,13 +234,6 @@ class quoteDataAPI extends DataController(
     filterable: true,
     readonlyBehavior: HIDDEN_ON_NEW,
     display: new DefaultDisplays.StatusPillDisplay({
-      tones: {
-        draft: "neutral",
-        sent: "info",
-        accepted: "success",
-        rejected: "error",
-        expired: "warning",
-      },
       subField: "statusDetail",
       subTone: "muted",
       liveValues: ["sent"],
@@ -354,9 +343,7 @@ class quoteDataAPI extends DataController(
 
   /**
    * A new quote is issued today and holds VALIDITY_DAYS (see `creation`);
-   * sending it renews a validity that ran out. Read-only in the forms: they
-   * only read a field's default access mode, not its per-action overrides, so
-   * "writable on edit only" cannot be shown.
+   * sending it renews a validity that ran out.
    */
   @Listable()
   @Sortable()
@@ -382,7 +369,6 @@ class quoteDataAPI extends DataController(
     readonlyBehavior: HIDDEN_ON_NEW,
     display: new DefaultDisplays.RelativeDateDisplay({
       soonWithinMs: EXPIRING_WITHIN_MS,
-      soonTone: "warning",
       pastStyle: "day",
       pastTone: "dimmed",
     }),

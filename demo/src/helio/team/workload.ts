@@ -3,7 +3,9 @@ import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
 import type { TopListItem } from "@antelopejs/interface-dms/base/top-list-card";
 import type { ComposedText } from "@antelopejs/interface-dms/base/types/composed-text";
 import type { Project } from "../projects/database";
+import { PROJECTS_PAGE_URL } from "../projects/links";
 import type { Ticket, TicketStatus } from "../service/database";
+import { SERVICE_DESK_PATH } from "../service/options";
 import { isDayOver, localTime } from "../shared/office-time";
 import type { TeamMember } from "./database";
 
@@ -35,14 +37,7 @@ const RUNNING_PROJECT_STATUSES = new Set(["in_progress", "inspection"]);
  */
 const PLANNING_HORIZON_MS = 14 * 24 * 60 * 60 * 1000;
 
-/** Where the service desk and the projects live, for the cards' links. */
-const SERVICE_DESK_URL = "/helio/operations/service";
-const PROJECTS_URL = "/helio/operations/projects";
-
 const count = (value: number) => ({ type: "count", value }) as const;
-
-const isOpen = (ticket: Ticket): boolean =>
-  OPEN_TICKET_STATUSES.includes(ticket.status);
 
 /**
  * A ticket nobody holds, the rule of the desk's "Unassigned" view: removing a
@@ -92,13 +87,10 @@ function onSiteDetail(
   rows: Pick<WorkloadRows, "projects" | "now">,
   key: string,
 ): ComposedText {
-  if (isWeekend(rows.now)) {
-    return {
-      key: `${key}_weekend`,
-      params: { count: count(runningSites(rows).length) },
-    };
-  }
-  return { key, params: { count: count(sitesToday(rows).length) } };
+  return {
+    key: isWeekend(rows.now) ? `${key}_weekend` : key,
+    params: { count: count(runningSites(rows).length) },
+  };
 }
 
 function peopleOnSite(
@@ -120,9 +112,8 @@ export function teamStats(rows: WorkloadRows): StatGroupItem[] {
   const online = members.filter((member) => member.online).length;
   const techIds = new Set(technicians.map((member) => member._id));
   const onSite = [...peopleOnSite(rows)].filter((id) => techIds.has(id));
-  const open = rows.tickets.filter(isOpen);
-  const unassigned = open.filter(isUnassigned).length;
-  const onTechs = open.filter(
+  const unassigned = rows.tickets.filter(isUnassigned).length;
+  const onTechs = rows.tickets.filter(
     (ticket) => ticket.assignee && techIds.has(ticket.assignee),
   ).length;
   const perTech = technicians.length
@@ -165,7 +156,7 @@ export function teamStats(rows: WorkloadRows): StatGroupItem[] {
         params: { onSite: onSite.length, total: technicians.length },
       },
       detail: onSiteDetail(rows, "$helio.team.stats.on_site_detail"),
-      to: PROJECTS_URL,
+      to: PROJECTS_PAGE_URL,
     },
     {
       id: "tickets-per-tech",
@@ -178,7 +169,7 @@ export function teamStats(rows: WorkloadRows): StatGroupItem[] {
         params: { count: count(unassigned) },
       },
       detailTone: unassigned ? "error" : "neutral",
-      to: SERVICE_DESK_URL,
+      to: SERVICE_DESK_PATH,
     },
   ];
 }
@@ -195,10 +186,11 @@ export function ticketLoad(
   rows: Pick<WorkloadRows, "members" | "tickets" | "now">,
 ): TopListItem[] {
   const now = rows.now.getTime();
-  const open = rows.tickets.filter(isOpen);
   return rows.members
     .map((member) => {
-      const held = open.filter((ticket) => ticket.assignee === member._id);
+      const held = rows.tickets.filter(
+        (ticket) => ticket.assignee === member._id,
+      );
       const urgent = held.filter((t) => t.priority === "urgent").length;
       const late = held.filter(
         (t) => new Date(t.slaDueAt).getTime() < now,
@@ -216,7 +208,7 @@ export function ticketLoad(
       },
       value: held,
       avatar: avatarOf(member),
-      to: SERVICE_DESK_URL,
+      to: SERVICE_DESK_PATH,
     }));
 }
 
@@ -258,7 +250,7 @@ export function siteLoad(
       },
       value: lead + crew,
       avatar: avatarOf(member),
-      to: PROJECTS_URL,
+      to: PROJECTS_PAGE_URL,
     }));
 }
 
@@ -280,9 +272,8 @@ export function ticketCoverageMeter(
   rows: Pick<WorkloadRows, "members" | "tickets">,
 ): MeterProps {
   const roles = new Map(rows.members.map((m) => [m._id, m.role]));
-  const open = rows.tickets.filter(isOpen);
   const tally = { technician: 0, other: 0, nobody: 0 };
-  for (const ticket of open) {
+  for (const ticket of rows.tickets) {
     if (isUnassigned(ticket)) tally.nobody += 1;
     else if (roles.get(ticket.assignee ?? "") === "technician")
       tally.technician += 1;
@@ -297,7 +288,7 @@ export function ticketCoverageMeter(
     return { value, tone, label };
   };
   return {
-    max: open.length,
+    max: rows.tickets.length,
     segments: [
       segment(
         tally.technician,
@@ -313,7 +304,7 @@ export function ticketCoverageMeter(
     ],
     valueLabel: {
       key: "$helio.team.capacity.tickets_value",
-      params: { count: count(open.length) },
+      params: { count: count(rows.tickets.length) },
     },
   };
 }

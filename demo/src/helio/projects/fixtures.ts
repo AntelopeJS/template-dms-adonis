@@ -1,3 +1,4 @@
+import { isNumber } from "../shared/json";
 import { teamIdsByRole } from "../shared/roster";
 import { createRng, DAY_MS, padId, perSeed, type Rng } from "../shared/seed";
 import type {
@@ -5,55 +6,26 @@ import type {
   ProjectStatus,
   ProjectTask,
   ProjectTaskStatus,
-  ProjectType,
 } from "./database";
-import { linesSubtotal } from "../sales/lines";
+import { type InstallationType, linesSubtotal } from "../sales/lines";
 import { previousWorkday } from "./calendar";
 import { type ProjectPlan, projectPlans } from "./plan";
+import { POSITION_STEP } from "./task-guards";
 
 /**
  * A row of the helio_projects seed, built from the project plan (plan.ts):
  * the project carries the customer, quote, budget and capacity of its plan.
  */
-export type ProjectSeed = Pick<
-  Project,
-  | "_id"
-  | "code"
-  | "name"
-  | "customer"
-  | "quote"
-  | "type"
-  | "status"
-  | "plannedStart"
-  | "plannedEnd"
-  | "leadTechnician"
-  | "crew"
-  | "address"
-  | "capacityKwp"
-  | "budget"
-  | "notes"
->;
+export type ProjectSeed = Pick<Project, keyof Project>;
 
 /** A row of the helio_project_tasks seed. */
-export type ProjectTaskSeed = Pick<
-  ProjectTask,
-  | "_id"
-  | "project"
-  | "title"
-  | "status"
-  | "assignee"
-  | "dueDate"
-  | "estimateHours"
-  | "position"
->;
+export type ProjectTaskSeed = Pick<ProjectTask, keyof ProjectTask>;
 
 /** The team members who take the office steps of a project. */
 const OFFICE = teamIdsByRole("office");
-/** The gap between the positions of consecutive tasks of a project. */
-const POSITION_STEP = 1000;
 
 /** The French name of each type of project, which starts its name. */
-const TYPE_NAMES: Record<ProjectType, string> = {
+const TYPE_NAMES: Record<InstallationType, string> = {
   residential_pv: "Installation photovoltaïque",
   commercial_pv: "Centrale photovoltaïque",
   battery: "Batterie domestique",
@@ -132,7 +104,7 @@ const COMMON_BEFORE: TaskTemplate[] = [
 ];
 
 /** The steps of each type of project, in order. */
-const TASKS: Record<ProjectType, TaskTemplate[]> = {
+const TASKS: Record<InstallationType, TaskTemplate[]> = {
   residential_pv: [
     ...COMMON_BEFORE,
     {
@@ -202,16 +174,11 @@ const TASKS: Record<ProjectType, TaskTemplate[]> = {
   ],
 };
 
-/** Whether a step is due relative to the planned end. */
-function isEndOffset(due: TaskTemplate["due"]): due is { end: number } {
-  return typeof due !== "number";
-}
-
 /** The due date of a step, moved back to a working day if it is a weekend. */
 function dueDate(plan: ProjectPlan, template: TaskTemplate): Date {
   const { due } = template;
-  const from = isEndOffset(due) ? plan.end : plan.start;
-  const days = isEndOffset(due) ? due.end : due;
+  const from = isNumber(due) ? plan.start : plan.end;
+  const days = isNumber(due) ? due : due.end;
   return previousWorkday(new Date(from.getTime() + days * DAY_MS));
 }
 
