@@ -7,18 +7,11 @@ const bodyParserConfig = defineConfig({
    */
   allowedMethods: ['POST', 'PUT', 'PATCH', 'DELETE'],
 
-  /**
-   * Config for the "application/x-www-form-urlencoded"
-   * content-type parser
-   */
   form: {
     convertEmptyStringsToNull: true,
     types: ['application/x-www-form-urlencoded'],
   },
 
-  /**
-   * Config for the JSON parser
-   */
   json: {
     convertEmptyStringsToNull: true,
     types: [
@@ -29,10 +22,6 @@ const bodyParserConfig = defineConfig({
     ],
   },
 
-  /**
-   * Config for the "multipart/form-data" content-type parser.
-   * File uploads are handled by the multipart parser.
-   */
   multipart: {
     /**
      * Enabling auto process allows bodyparser middleware to
