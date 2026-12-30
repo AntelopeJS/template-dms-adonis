@@ -23,6 +23,7 @@ import { ProjectModel } from "../projects/database";
 import { releaseOpenTickets } from "../service/assignees";
 import { TicketModel } from "../service/database";
 import { helioQuickActions } from "../shared/quick-actions";
+import { tabsOf } from "../shared/table-access";
 import { TEAM_ROLES, teamController } from "./controller";
 import { TeamMemberModel } from "./database";
 import {
@@ -84,7 +85,6 @@ export class PageHelioTeam extends PageController(
           title: "$helio.team.load.tickets_title",
           description: "$helio.team.load.tickets_description",
           fetchUrl: route("/workload/tickets"),
-          valueFormat: "number",
           valuePrecision: 0,
           showBar: true,
           showDelta: false,
@@ -106,7 +106,6 @@ export class PageHelioTeam extends PageController(
           title: "$helio.team.load.sites_title",
           description: "$helio.team.load.sites_description",
           fetchUrl: route("/workload/sites"),
-          valueFormat: "number",
           valuePrecision: 0,
           showBar: true,
           showDelta: false,
@@ -173,7 +172,6 @@ export class PageHelioTeam extends PageController(
     rowClick: "single",
     pageSize: 12,
     displays: [{ id: "cards" }, { id: "table" }],
-    defaultDisplay: "cards",
     grouped: { groupByField: "role", collapsible: true, count: true },
     card: { fields: ["role", "region", "online", "skills"] },
     defaultSort: { field: "name" },
@@ -188,14 +186,7 @@ export class PageHelioTeam extends PageController(
       ],
       fieldsLabel: "$helio.team.table.expand_label",
     },
-    tabs: TEAM_ROLES.map((role) => ({
-      id: role.value,
-      label: role.label,
-      icon: role.icon,
-      iconColor: role.iconColor,
-      textColor: role.textColor,
-      filter: { accessorKey: "role", value: role.value, mode: "is" },
-    })),
+    tabs: tabsOf("role", TEAM_ROLES),
     views: {
       layout: "menu",
       defaultView: "everyone",
@@ -292,13 +283,9 @@ export class PageHelioTeam extends PageController(
       },
     },
     rowActions: {
-      add: true,
-      edit: true,
       details: false,
-      copyLink: true,
       hasSelection: true,
       delete: {
-        isEnabled: true,
         confirm: {
           title: "$helio.team.delete.title",
           description: "$helio.team.delete.description",

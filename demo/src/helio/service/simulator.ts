@@ -1,6 +1,5 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { PublishMessage } from "@antelopejs/interface-dms/realtime";
 import { SiteModel, type Site } from "../monitoring/database";
 import { fireTicketOpened } from "../platform/automation/events";
 import { rowId, rowName } from "../shared/row-id";
@@ -15,13 +14,13 @@ import {
   pickCategory,
   priorityFor,
 } from "./desk-rules";
+import { announceTickets } from "./events";
 import type { TicketSeed } from "./fixtures";
 import { notifyUrgentTicket } from "./notifications";
 import { insertNumbered, retireHighestNumber } from "./numbering";
-import { SERVICE_TOPIC } from "./options";
 import { readServiceLevels, type ServiceLevels, slaDueAt } from "./sla";
 import { SUBJECTS } from "./subjects";
-import { liveWorkspaces } from "../shared/live-workspaces";
+import { liveWorkspaces, simulatorsEnabled } from "../shared/live-workspaces";
 
 const SIMULATED_PREFIX = "ticket-sim-";
 const MINUTE_MS = 60_000;
@@ -111,8 +110,6 @@ function draftTicket(
     channel,
     slaDueAt: slaDueAt(levels, priority, createdAt),
     createdAt,
-    resolvedAt: undefined,
-    assignee: undefined,
     description: text.description,
     pinned: false,
   };
@@ -186,19 +183,6 @@ async function advanceSimulated(
   return changes;
 }
 
-/** Tells the open desks, through the realtime topic, which tickets `event` happened to. */
-async function announce(
-  tenantId: string,
-  event: string,
-  ids: readonly string[],
-): Promise<void> {
-  if (ids.length === 0) return;
-  await PublishMessage(SERVICE_TOPIC, event, {
-    payload: { ids: [...ids] },
-    tenantId,
-  });
-}
-
 /**
  * One tick of a workspace: its desk's simulated tickets move on, and one may
  * arrive. A new ticket warns the owners when urgent, and fires the automation
@@ -209,8 +193,8 @@ async function simulateTicket(tenantId: string): Promise<void> {
   const model = GetModel(TicketModel, tenantId);
   const tickets = await model.getAll();
   const changes = await advanceSimulated(tenantId, rng, model, tickets);
-  await announce(tenantId, "tickets.updated", changes.updated);
-  await announce(tenantId, "tickets.deleted", changes.deleted);
+  await announceTickets(tenantId, "tickets.updated", changes.updated);
+  await announceTickets(tenantId, "tickets.deleted", changes.deleted);
   await openSimulatedTicket(tenantId, rng, tickets);
 }
 
@@ -239,7 +223,7 @@ async function openSimulatedTicket(
     levels: await readServiceLevels(tenantId),
   });
   const ticket = await insertNumbered(tenantId, draft);
-  await announce(tenantId, "tickets.created", [ticket._id]);
+  await announceTickets(tenantId, "tickets.created", [ticket._id]);
   if (ticket.priority === "urgent") await notifyUrgentTicket(tenantId, ticket);
   fireTicketOpened(tenantId, ticket);
 }
@@ -286,11 +270,6 @@ function schedule(token: symbol, delay: number): void {
   state.timer.unref?.();
 }
 
-/** Whether the simulator may run: on unless HELIO_SIMULATORS=off. */
-export function isServiceSimulatorEnabled(): boolean {
-  return process.env.HELIO_SIMULATORS?.toLowerCase() !== "off";
-}
-
 /**
  * Starts the simulator (idempotent); does nothing when switched off with
  * `HELIO_SIMULATORS=off`. `src/index.ts` calls it once the publisher's workspace
@@ -311,7 +290,7 @@ export function isServiceSimulatorEnabled(): boolean {
  */
 export function startServiceSimulator(): void {
   stopServiceSimulator();
-  if (!isServiceSimulatorEnabled()) return;
+  if (!simulatorsEnabled()) return;
   const token = Symbol("run");
   globalThis.helioServiceSimulator = { token };
   schedule(token, FIRST_TICK_MS);

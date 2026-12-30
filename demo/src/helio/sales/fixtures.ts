@@ -1,6 +1,7 @@
-import type {
-  CustomerSeed as CustomerFacts,
-  DealSeed as DealFacts,
+import {
+  type CustomerSeed as CustomerFacts,
+  type DealSeed as DealFacts,
+  WON_DEAL_COUNT,
 } from "../crm/fixtures";
 import {
   activeCustomers,
@@ -15,6 +16,7 @@ import {
   createRng,
   DAY_MS,
   daysFromNow,
+  numberByYear,
   perSeed,
   type Rng,
 } from "../shared/seed";
@@ -26,8 +28,9 @@ import {
   VAT_BUSINESS,
   VAT_RESIDENTIAL,
 } from "./lines";
+import { VALIDITY_DAYS } from "./options";
 
-export type QuoteSeed = Pick<
+type QuoteSeed = Pick<
   Quote,
   | "_id"
   | "number"
@@ -46,9 +49,6 @@ export type QuoteSeed = Pick<
   | "portalToken"
   | "notes"
 >;
-
-const VALIDITY_DAYS = 30;
-const FIRST_OPEN_DEAL = 41;
 
 const NOTES = [
   "Pose prévue en semaine, accès au toit par l'arrière de la maison.",
@@ -204,7 +204,7 @@ function openQuote(
  */
 function otherQuotes(rng: Rng, firstIndex: number): QuoteDraft[] {
   const drafts: QuoteDraft[] = [];
-  for (let deal = FIRST_OPEN_DEAL; deal <= COUNTS.deals; deal++) {
+  for (let deal = WON_DEAL_COUNT + 1; deal <= COUNTS.deals; deal++) {
     if (firstIndex + drafts.length > COUNTS.quotes) break;
     const facts = dealFacts(dealId(deal));
     const status = statusForStage(rng, facts.stage);
@@ -230,30 +230,11 @@ function otherQuotes(rng: Rng, firstIndex: number): QuoteDraft[] {
   return drafts;
 }
 
-/** Numbers the seeds by issue date within each year: Q-2026-0001, … */
-function numberQuotes(seeds: QuoteSeed[]): void {
-  const counters = new Map<number, number>();
-  for (const seed of [...seeds].sort(
-    (a, b) => a.issuedAt.getTime() - b.issuedAt.getTime(),
-  )) {
-    const year = seed.issuedAt.getFullYear();
-    const next = (counters.get(year) ?? 0) + 1;
-    counters.set(year, next);
-    seed.number = `Q-${year}-${String(next).padStart(4, "0")}`;
-  }
-}
-
-/**
- * The 150 quotes, `quote-001` … `quote-150`. Quotes 1–80 are the signed quotes
- * behind the 80 projects (see projects/plan.ts); the other 70 follow the open
- * and lost deals of the pipeline, or are standalone requests, spread over the
- * year.
- */
 export const buildQuotes = perSeed((): QuoteSeed[] => {
   const rng = createRng(0x9e110002);
   const accepted = acceptedQuotes(rng);
   const drafts = [...accepted, ...otherQuotes(rng, accepted.length + 1)];
   const quotes = drafts.map((draft) => toSeed(rng, draft));
-  numberQuotes(quotes);
+  numberByYear(quotes, "Q");
   return quotes;
 });

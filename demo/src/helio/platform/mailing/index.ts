@@ -6,15 +6,7 @@ import { importMailHistory } from "./history";
 import { recordNotice } from "./notices";
 import { declareTemplates } from "./templates";
 
-export {
-  mailInstallation,
-  mailInvoiceReminder,
-  mailQuoteAccepted,
-  mailQuoteSent,
-  mailTicketReceived,
-  mailTicketsResolved,
-  MAIL_SOURCES,
-} from "./send";
+export { mailInstallation, mailInvoiceReminder, MAIL_SOURCES } from "./send";
 export { noticedRecords, recordNotice } from "./notices";
 
 /**
@@ -25,7 +17,7 @@ export { noticedRecords, recordNotice } from "./notices";
 async function importHistory(): Promise<void> {
   const history = await importMailHistory(DEFAULT_TENANT_ID);
   for (const { projectId, sentAt } of history.confirmedProjects) {
-    await recordNotice(DEFAULT_TENANT_ID, "installation", projectId, sentAt);
+    await recordNotice(DEFAULT_TENANT_ID, projectId, sentAt);
   }
   const invoices = GetModel(InvoiceModel, DEFAULT_TENANT_ID);
   for (const { invoiceId, sentAt } of history.remindedInvoices) {

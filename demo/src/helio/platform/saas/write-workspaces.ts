@@ -9,19 +9,14 @@ import {
 } from "@antelopejs/interface-dms/db";
 import {
   type PaidUsagePeriod,
+  type TenantBillingInfo,
   TenantBillingInfoModel,
+  type TenantSubscription,
   TenantSubscriptionModel,
 } from "@antelopejs/interface-dms-saas/db";
-import { RecomputeTenantBillingState } from "@antelopejs/interface-dms-saas/billing";
-import {
-  addDays,
-  addMonths,
-  insertMissing,
-  type RowOf,
-  type SeedRow,
-} from "./rows";
+import { addDays, addMonths, insertMissing, type SeedRow } from "./rows";
 import { findPlan } from "./plans";
-import { dunningSince, nextRenewal } from "./schedule";
+import { dunningSince, isInvoiced, nextRenewal } from "./schedule";
 import {
   type SeedWorkspace,
   stripeSubscriptionIdOf,
@@ -30,17 +25,9 @@ import {
 import { helioUuid } from "../../shared/clock";
 
 const MEMBER_ROLE_SUFFIX = "member";
-const VAT_VERIFIED = "verified";
-/** Billing states Stripe would hold a subscription for. */
-const BILLED_STATUSES = new Set([
-  "active",
-  "past_due",
-  "trialing",
-  "cancelled",
-]);
 
 /** When the workspace was created, relative to now. */
-export function workspaceCreatedAt(workspace: SeedWorkspace, now: Date): Date {
+function workspaceCreatedAt(workspace: SeedWorkspace, now: Date): Date {
   return addDays(addMonths(now, -workspace.ageMonths), -workspace.ageDays);
 }
 
@@ -91,7 +78,6 @@ function paidUsagePeriods(
   workspace: SeedWorkspace,
   start: Date,
 ): PaidUsagePeriod[] {
-  if (workspace.status === "trialing") return [];
   return [
     {
       stripeSubscriptionId: stripeSubscriptionIdOf(workspace),
@@ -99,14 +85,6 @@ function paidUsagePeriods(
       end: null,
     },
   ];
-}
-
-/**
- * A churned workspace is written active first and cancelled right after, so
- * dms-saas records the revenue it took away (the churn figures read it).
- */
-function initialStatus(workspace: SeedWorkspace): SeedWorkspace["status"] {
-  return workspace.status === "cancelled" ? "active" : workspace.status;
 }
 
 function currentPeriodEnd(
@@ -129,37 +107,24 @@ function toSubscriptionRow(
   workspace: SeedWorkspace,
   createdAt: Date,
   now: Date,
-): SeedRow<RowOf<typeof TenantSubscriptionModel>> {
-  const isBilled =
-    BILLED_STATUSES.has(workspace.status) &&
-    findPlan(workspace.planId).price > 0;
-  const isPaid = isBilled && workspace.status !== "trialing";
+): SeedRow<TenantSubscription> {
+  const isBilled = findPlan(workspace.planId).price > 0;
+  const isPaid = isInvoiced(workspace);
   return {
     _id: workspace.id,
     revision: helioUuid(workspace.id),
     planId: workspace.planId,
-    status: initialStatus(workspace),
+    status: workspace.status,
     stripeCustomerId: null,
     stripeSubscriptionId: isBilled ? stripeSubscriptionIdOf(workspace) : null,
     stripeCheckoutSessionId: null,
-    completedCheckoutSessionId: null,
-    cardFingerprint: null,
     currentPeriodEnd: isBilled
       ? currentPeriodEnd(workspace, createdAt, now)
       : null,
-    pendingPlanId: null,
-    pendingPlanChangeAt: null,
-    domainTransition: null,
-    deletionStartedAt: null,
-    cronNotification: null,
-    refundRequestedAt: null,
-    deletionRequestedAt: null,
-    deletionRequestedBy: null,
     pastDueSince:
       workspace.status === "past_due"
         ? dunningSince(workspace, createdAt, now)
         : null,
-    freeUntil: null,
     isComplimentary: false,
     paidUsageStartedAt: isPaid ? createdAt : null,
     paidUsagePeriods: isPaid ? paidUsagePeriods(workspace, createdAt) : [],
@@ -171,19 +136,12 @@ function toSubscriptionRow(
 
 function toBillingInfoRow(
   workspace: SeedWorkspace,
-): SeedRow<RowOf<typeof TenantBillingInfoModel>> {
+): SeedRow<TenantBillingInfo> {
   return {
     ...workspace.billing,
     _id: workspace.id,
-    vatVerificationStatus: workspace.billing.vatNumber ? VAT_VERIFIED : null,
+    vatVerificationStatus: workspace.billing.vatNumber ? "verified" : null,
   };
-}
-
-async function cancelAfterPublishing(workspace: SeedWorkspace): Promise<void> {
-  await RecomputeTenantBillingState(workspace.id);
-  await GetModel(TenantSubscriptionModel, workspace.id).update(workspace.id, {
-    status: "cancelled",
-  });
 }
 
 /**
@@ -229,8 +187,6 @@ export async function writeWorkspace(
     [toSubscriptionRow(workspace, createdAt, now)],
     id,
   );
-  if (workspace.status === "cancelled" && started?.status !== "cancelled")
-    await cancelAfterPublishing(workspace);
   await insertMissing<Tenant>(TenantModel, [
     { _id: id, name: workspace.name, createdAt, updatedAt: createdAt },
   ]);

@@ -4,6 +4,7 @@ import {
   HTTPResult,
   Parameter,
 } from "@antelopejs/interface-api";
+import { escapeHtml } from "../shared/html";
 import {
   PRODUCT_FAMILIES,
   SERVICES_FAMILY,
@@ -11,7 +12,7 @@ import {
 } from "./options";
 
 /** Where the backend serves the product visuals from. */
-export const VISUALS_PATH = "/api/helio/catalog-visuals";
+const VISUALS_PATH = "/api/helio/catalog-visuals";
 
 const SIZE = 256;
 const MAX_LABEL_LENGTH = 16;
@@ -65,14 +66,6 @@ const ART: Record<ProductFamily, FamilyArt> = {
   },
 };
 
-function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function familyOf(name: string): ProductFamily {
   return (
     PRODUCT_FAMILIES.find((family) => family.value === name)?.value ??
@@ -83,7 +76,7 @@ function familyOf(name: string): ProductFamily {
 /** The visual of a product of `family`, captioned with `label` (its SKU). */
 export function renderProductVisual(family: string, label: string): string {
   const art = ART[familyOf(family)];
-  const caption = escapeXml(label.slice(0, MAX_LABEL_LENGTH));
+  const caption = escapeHtml(label.slice(0, MAX_LABEL_LENGTH));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}">
 <rect width="${SIZE}" height="${SIZE}" fill="${art.color}"/>
 <circle cx="214" cy="40" r="90" fill="#fff" opacity=".07"/>

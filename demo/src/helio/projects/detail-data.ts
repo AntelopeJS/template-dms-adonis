@@ -7,8 +7,9 @@ import type { Customer } from "../crm/database";
 import { invoiceController } from "../finance/controller";
 import { InvoiceModel } from "../finance/database";
 import type { Invoice } from "../finance/database";
-import { isBilled } from "../finance/kpis";
+import { isBilled, sumInvoices } from "../finance/kpis";
 import { quoteController } from "../sales/controller";
+import { formatAddress } from "../platform/mailing/format";
 import { QuoteModel } from "../sales/database";
 import type { Quote } from "../sales/database";
 import { teamController } from "../team/controller";
@@ -103,11 +104,7 @@ export async function loadTasks(
   tenantId: string,
   projectId: string,
 ): Promise<ProjectTask[]> {
-  const tasks = await GetModel(ProjectTaskModel, tenantId).getBy(
-    "project",
-    projectId,
-  );
-  return tasks.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  return GetModel(ProjectTaskModel, tenantId).getBy("project", projectId);
 }
 
 /** The invoices of a project, archived ones included: archiving a paid invoice tidies its table and changes no figure. */
@@ -115,11 +112,7 @@ export async function loadInvoices(
   tenantId: string,
   projectId: string,
 ): Promise<Invoice[]> {
-  const invoices = await GetModel(InvoiceModel, tenantId).getBy(
-    "project",
-    projectId,
-  );
-  return invoices.sort((a, b) => a.issuedAt.getTime() - b.issuedAt.getTime());
+  return GetModel(InvoiceModel, tenantId).getBy("project", projectId);
 }
 
 export async function loadTeam(
@@ -155,7 +148,6 @@ export function countTasks(tasks: ProjectTask[]): TaskCounts {
 /** The sums of a project's invoices and the count of the overdue ones. */
 export interface InvoiceTotals {
   invoiced: number;
-  paid: number;
   due: number;
   overdue: number;
 }
@@ -163,27 +155,16 @@ export interface InvoiceTotals {
 /** What the billed invoices of a project add up to, VAT included, in euro cents. */
 export function invoiceTotals(invoices: Invoice[]): InvoiceTotals {
   const billed = invoices.filter(isBilled);
-  const sum = (rows: Invoice[], pick: (row: Invoice) => number) =>
-    rows.reduce((total, row) => total + pick(row), 0);
   return {
-    invoiced: sum(billed, (row) => row.total),
-    paid: sum(
-      billed.filter((row) => row.status === "paid"),
-      (row) => row.total,
-    ),
-    due: sum(billed, (row) => row.amountDue),
+    invoiced: sumInvoices(billed, (row) => row.total),
+    due: sumInvoices(billed, (row) => row.amountDue),
     overdue: billed.filter((row) => row.status === "overdue").length,
   };
 }
 
 /** The site address on one line, as a crew types it in a GPS. */
 export function addressLine(project: Project): string {
-  const { streetName, houseNumber, boxNumber, postalCode, city } =
-    project.address ?? {};
-  const box = boxNumber && `bte ${boxNumber}`;
-  const street = [streetName, houseNumber, box].filter(Boolean).join(" ");
-  const town = [postalCode, city].filter(Boolean).join(" ");
-  return [street, town].filter(Boolean).join(", ");
+  return formatAddress(project.address);
 }
 
 /** Whether the day of the planned end is over while the project is not finished. */

@@ -9,8 +9,7 @@ import {
   statusFactor,
 } from "./solar";
 import { rowName } from "../shared/row-id";
-
-const MINUTE_MS = 60 * 1000;
+import { MINUTE_MS } from "../shared/seed";
 
 /**
  * A helio_sites row as the telemetry routes see it: a model profile with the
@@ -20,7 +19,6 @@ const MINUTE_MS = 60 * 1000;
 export interface FleetSite extends SiteProfile {
   name: string;
   city: string;
-  customer: string;
   customerName: string;
   project?: string;
   status: InverterStatus;
@@ -30,8 +28,7 @@ export interface FleetSite extends SiteProfile {
 
 /** `"site-07"` gives 7: the roster index seeds the site's own randomness. */
 function rosterIndex(name: string): number {
-  const digits = Number(name.replace(/\D/g, ""));
-  return Number.isFinite(digits) ? digits : 0;
+  return Number(name.replace(/\D/g, ""));
 }
 
 function time(value: Date | string | undefined, fallback: number): number {
@@ -57,7 +54,6 @@ export async function loadFleet(tenantId: string): Promise<FleetSite[]> {
         index,
         name: site.name,
         city: site.city,
-        customer: site.customer,
         customerName: names.get(site.customer) ?? "",
         project: site.project,
         status: site.inverterStatus,

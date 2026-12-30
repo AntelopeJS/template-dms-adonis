@@ -1,9 +1,13 @@
-import type { ComposedText } from "@antelopejs/interface-dms/base/types";
+import type { ChartSeriesPoint } from "@antelopejs/interface-dms/base/chart";
+import type { TopListItem } from "@antelopejs/interface-dms/base/top-list-card";
+import { deltaPercent } from "../dashboard/period";
 import {
   addLocalTime,
   localTime,
   startOfLocalDay,
 } from "../shared/office-time";
+import type { TimeRange } from "../shared/period";
+import { HOUR_MS } from "../shared/seed";
 import { type FleetSite, round1 } from "./fleet";
 import { MONITORING_PAGE_PATH, PERIOD_SCOPE } from "./links";
 import {
@@ -12,11 +16,9 @@ import {
   chartBuckets,
   type Period,
   sparklineBucket,
-  type TimeRange,
 } from "./period";
 import { energyKwh, irradiance, sharedIrradiance } from "./solar";
 
-const HOUR_MS = 60 * 60 * 1000;
 const HEATMAP_DAYS = 7;
 const TOP_SITES = 5;
 /** Row names of the heatmap, Sunday first as `Date.getDay()` counts. */
@@ -30,27 +32,17 @@ const WEEKDAYS = [
   "$helio.monitoring.weekdays.sat",
 ] as const;
 
-export interface Point {
-  x: string;
-  y: number | null;
-}
-
 export interface Series {
   name: string;
-  data: Point[];
+  data: ChartSeriesPoint[];
 }
 
 export interface ChartCardPayload {
   value: number;
   previousValue?: number;
-  delta?: number;
+  delta?: number | null;
   series: Series[];
   comparisonSeries?: Series[];
-}
-
-function deltaPercent(current: number, previous: number): number | undefined {
-  if (previous <= 0) return undefined;
-  return Math.round(((current - previous) / previous) * 1000) / 10;
 }
 
 /**
@@ -62,7 +54,7 @@ function productionPoints(
   buckets: Bucket[],
   shift: number,
   end: number,
-): Point[] {
+): ChartSeriesPoint[] {
   return buckets.map(({ at, from, to }) => ({
     x: new Date(at).toISOString(),
     y:
@@ -129,7 +121,6 @@ function hoursOfDay(
 ): number[] {
   return Array.from({ length: 24 }, (_, hour) => {
     const start = addLocalTime(dayStart, hour * HOUR_MS);
-    if (start > now) return 0;
     return Math.round(energyKwh(sites, start, start + HOUR_MS, now));
   });
 }
@@ -183,26 +174,9 @@ const periodLink = (key: string) =>
   `${PERIOD_SCOPE}.${key}={{query.${PERIOD_SCOPE}.${key}}}`;
 
 /** Opens the site's panel on this page, keeping the period shown. */
-export function siteLink(siteId: string): string {
+function siteLink(siteId: string): string {
   const keys = ["period", "compare", "from", "to"].map(periodLink).join("&");
   return `${MONITORING_PAGE_PATH}?record=${encodeURIComponent(siteId)}&${keys}`;
-}
-
-export interface TopListItem {
-  id: string;
-  title: string;
-  description: ComposedText;
-  value: number;
-  /**
-   * The value as written, with its unit (the card's valueLabel), to the kWh.
-   * The unit and the space before it belong to the message, not to a suffix
-   * glued to the number.
-   */
-  valueLabel: ComposedText;
-  delta: number | null;
-  sparkline: number[];
-  icon: string;
-  to: string;
 }
 
 /** The sites that produced the most over the period. */
@@ -240,7 +214,7 @@ export function topProducers(
         key: "$helio.monitoring.units.kwhValue",
         params: { value: { type: "number", value: Math.round(value) } },
       },
-      delta: compare ? (deltaPercent(value, previous) ?? null) : null,
+      delta: compare ? deltaPercent(value, previous) : null,
       sparkline: sparkline(site, buckets, now, sunAt),
       icon: "i-ph-solar-panel",
       to: siteLink(site.id),
